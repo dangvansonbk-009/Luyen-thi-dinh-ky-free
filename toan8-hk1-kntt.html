@@ -1,234 +1,432 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cổng Thi Thử & Bảng Tổng Hợp Thành Tích</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-  <header class="bg-blue-700 text-white shadow">
-    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-extrabold">Cổng Luyện Thi & Thi Thử Trực Tuyến</h1>
-        <p class="text-sm text-blue-100">Chọn môn, khối, học kỳ để làm bài và theo dõi bảng tổng hợp</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button onclick="switchTab('exams')" id="tab-exams" class="px-4 py-2 rounded-lg bg-white text-blue-700 font-bold text-sm">Danh sách đề</button>
-        <button onclick="switchTab('summary')" id="tab-summary" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">Bảng tổng hợp</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
-    <!-- Bộ lọc -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 shadow-sm">
-      <select id="filter-mon" onchange="renderAll()" class="border rounded-xl px-3 py-2 text-sm">
-        <option value="all">Tất cả môn</option>
-        <option value="Toán">Toán</option>
-        <option value="Tin học">Tin học</option>
-        <option value="Công nghệ">Công nghệ</option>
-      </select>
-      <select id="filter-khoi" onchange="renderAll()" class="border rounded-xl px-3 py-2 text-sm">
-        <option value="all">Tất cả khối/lớp</option>
-        <option value="6">Lớp 6</option>
-        <option value="8">Lớp 8</option>
-        <option value="9">Lớp 9</option>
-      </select>
-      <select id="filter-ky" onchange="renderAll()" class="border rounded-xl px-3 py-2 text-sm">
-        <option value="all">Tất cả học kỳ</option>
-        <option value="HK1">Học kỳ 1</option>
-        <option value="HK2">Học kỳ 2</option>
-      </select>
-      <input id="search-student" oninput="renderSummary()" placeholder="Tìm theo tên học sinh..." class="border rounded-xl px-3 py-2 text-sm" />
-    </section>
-
-    <!-- Tab Danh sách đề -->
-    <section id="view-exams" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
-
-    <!-- Tab Bảng tổng hợp -->
-    <section id="view-summary" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-slate-800">Thành tích chung (Điểm cao nhất & tổng thời gian)</h2>
-          <button onclick="loadRecords()" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-semibold text-xs hover:bg-blue-100">Làm mới dữ liệu</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2.5 border">Hạng</th>
-                <th class="p-2.5 border">Họ tên</th>
-                <th class="p-2.5 border">Lớp</th>
-                <th class="p-2.5 border">Số bài đã làm</th>
-                <th class="p-2.5 border">Điểm TB</th>
-                <th class="p-2.5 border">Điểm cao nhất</th>
-                <th class="p-2.5 border">Lần nộp gần nhất</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-slate-800 mb-3">Lịch sử chi tiết các bài kiểm tra</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2.5 border">Thời gian nộp</th>
-                <th class="p-2.5 border">Họ tên</th>
-                <th class="p-2.5 border">Lớp</th>
-                <th class="p-2.5 border">Môn / Lớp / Kỳ</th>
-                <th class="p-2.5 border">Tên bài</th>
-                <th class="p-2.5 border">TN</th>
-                <th class="p-2.5 border">TL</th>
-                <th class="p-2.5 border">Tổng</th>
-                <th class="p-2.5 border">Thời gian làm</th>
-                <th class="p-2.5 border">Lần</th>
-              </tr>
-            </thead>
-            <tbody id="history-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV2JdzjaualiUfLbN6I-x3z2GDlaT4-xqh3yWiUgQ84cC71FpKpXyWjKLUa6zOp8ZQ/exec';
-
-    // Khai báo các file HTML đề thi tại đây
-    const EXAMS = [
-      {
-        mon: 'Toán',
-        khoi: '8',
-        ky: 'HK1',
-        title: 'Toán 8 - HK1 (Kết nối tri thức)',
-        desc: '25 câu trắc nghiệm + phần tự luận tự chấm, có đếm giờ',
-        url: 'toan/toan8-hk1-kntt.html'
-      }
-    ];
-
-    let allRecords = [];
-
-    function switchTab(tab) {
-      document.getElementById('view-exams').classList.toggle('hidden', tab !== 'exams');
-      document.getElementById('view-summary').classList.toggle('hidden', tab !== 'summary');
-      document.getElementById('tab-exams').className = tab === 'exams'
-        ? 'px-4 py-2 rounded-lg bg-white text-blue-700 font-bold text-sm'
-        : 'px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm';
-      document.getElementById('tab-summary').className = tab === 'summary'
-        ? 'px-4 py-2 rounded-lg bg-white text-blue-700 font-bold text-sm'
-        : 'px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm';
-      if (tab === 'summary' && allRecords.length === 0) loadRecords();
-    }
-
-    function renderExams() {
-      const mon = document.getElementById('filter-mon').value;
-      const khoi = document.getElementById('filter-khoi').value;
-      const ky = document.getElementById('filter-ky').value;
-
-      const list = EXAMS.filter(e =>
-        (mon === 'all' || e.mon === mon) &&
-        (khoi === 'all' || e.khoi === khoi) &&
-        (ky === 'all' || e.ky === ky)
-      );
-
-      document.getElementById('view-exams').innerHTML = list.map(e => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">${e.mon}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Lớp ${e.khoi}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${e.ky}</span>
-            </div>
-            <h3 class="text-lg font-bold text-slate-800">${e.title}</h3>
-            <p class="text-sm text-slate-500 mt-1">${e.desc}</p>
-          </div>
-          <a href="${e.url}" class="inline-flex justify-center items-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
-            Vào làm bài
-          </a>
-        </div>
-      `).join('') || '<p class="text-slate-500">Không có đề phù hợp bộ lọc.</p>';
-    }
-
-    async function loadRecords() {
-      if (!APPS_SCRIPT_URL.includes('/exec') || APPS_SCRIPT_URL.includes('YOUR_DEPLOY_ID')) {
-        document.getElementById('history-body').innerHTML =
-          '<tr><td colspan="10" class="p-3 text-amber-700">Chưa cấu hình APPS_SCRIPT_URL.</td></tr>';
-        return;
-      }
-      const res = await fetch(APPS_SCRIPT_URL);
-      const data = await res.json();
-      allRecords = data.records || [];
-      renderSummary();
-    }
-
-    function renderSummary() {
-      const mon = document.getElementById('filter-mon').value;
-      const khoi = document.getElementById('filter-khoi').value;
-      const ky = document.getElementById('filter-ky').value;
-      const q = document.getElementById('search-student').value.trim().toLowerCase();
-
-      const filtered = allRecords.filter(r =>
-        (mon === 'all' || r.mon === mon) &&
-        (khoi === 'all' || r.khoi === khoi) &&
-        (ky === 'all' || r.hocKy === ky) &&
-        (!q || r.hoTen.toLowerCase().includes(q))
-      );
-
-      // Thành tích chung theo học sinh
-      const map = new Map();
-      filtered.forEach(r => {
-        const key = `${r.hoTen.toLowerCase()}|${r.lop.toLowerCase()}`;
-        if (!map.has(key)) {
-          map.set(key, { hoTen: r.hoTen, lop: r.lop, count: 0, sum: 0, max: -1, lastTime: r.thoiGianNop });
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thi Thử Toán 8 - Học Kì 1 (Kết Nối Tri Thức)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe',
+                            500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af',
+                        }
+                    }
+                }
+            }
         }
-        const item = map.get(key);
-        item.count++;
-        item.sum += r.tongDiem;
-        if (r.tongDiem > item.max) item.max = r.tongDiem;
-        if (r.thoiGianNop > item.lastTime) item.lastTime = r.thoiGianNop;
-      });
+    </script>
+    <style>
+        body {
+            background-color: #f0f7ff;
+            background-image: radial-gradient(#dbeafe 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .option-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .option-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12); }
+        .katex { font-size: 1.05em; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-      const board = Array.from(map.values()).sort((a, b) => b.max - a.max || (b.sum / b.count) - (a.sum / a.count));
-      document.getElementById('leaderboard-body').innerHTML = board.map((b, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2.5 border font-bold">${idx + 1}</td>
-          <td class="p-2.5 border font-semibold">${b.hoTen}</td>
-          <td class="p-2.5 border">${b.lop || '-'}</td>
-          <td class="p-2.5 border">${b.count}</td>
-          <td class="p-2.5 border">${(b.sum / b.count).toFixed(2)}</td>
-          <td class="p-2.5 border font-bold text-blue-700">${b.max.toFixed(2)}</td>
-          <td class="p-2.5 border text-slate-500">${b.lastTime}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="7" class="p-3 text-slate-500">Chưa có dữ liệu.</td></tr>';
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-brand-700 via-brand-600 to-sky-600 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a id="back-home-link" href="../index.html" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs font-bold transition">
+                    ← Trang chủ
+                </a>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">Toán 8 - Học Kì 1</h1>
+                    <p class="text-xs text-blue-100 font-medium">Kết nối tri thức với cuộc sống • Chế độ thi thử</p>
+                </div>
+            </div>
 
-      const sortedHist = [...filtered].reverse();
-      document.getElementById('history-body').innerHTML = sortedHist.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2.5 border text-slate-500">${r.thoiGianNop}</td>
-          <td class="p-2.5 border font-semibold">${r.hoTen}</td>
-          <td class="p-2.5 border">${r.lop || '-'}</td>
-          <td class="p-2.5 border">${r.mon} ${r.khoi} (${r.hocKy})</td>
-          <td class="p-2.5 border">${r.tenBai}</td>
-          <td class="p-2.5 border">${r.diemTN}</td>
-          <td class="p-2.5 border">${r.diemTL}</td>
-          <td class="p-2.5 border font-bold text-emerald-700">${r.tongDiem}</td>
-          <td class="p-2.5 border">${r.thoiGianLam}</td>
-          <td class="p-2.5 border">${r.soLanLam}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="10" class="p-3 text-slate-500">Chưa có lịch sử.</td></tr>';
-    }
+            <div class="flex items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-sm font-semibold">
+                <span>Thời gian: <strong id="timer-display" class="text-yellow-300">00:00</strong></span>
+                <span class="text-white/40">|</span>
+                <span id="exam-status">Đang làm bài</span>
+            </div>
+        </div>
+    </header>
 
-    function renderAll() {
-      renderExams();
-      if (allRecords.length > 0) renderSummary();
-    }
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
 
-    renderExams();
-  </script>
+        <!-- Thong tin thi sinh & nut dieu khien -->
+        <section class="bg-white rounded-2xl shadow-sm border border-blue-100 p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên (bắt buộc) *</label>
+                    <input id="student-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Lớp (không bắt buộc)</label>
+                    <input id="student-class" type="text" placeholder="Ví dụ: 8A" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex items-end gap-2">
+                    <button id="btn-submit" onclick="submitExam()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                        Nộp bài
+                    </button>
+                    <button onclick="resetExam()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+                        Làm lại
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold text-slate-600 mb-1.5">
+                    <span id="progress-label">Đã chọn: 0 / 25 câu trắc nghiệm</span>
+                    <span id="progress-percent" class="text-brand-600">0%</span>
+                </div>
+                <div class="w-full bg-blue-50 h-2.5 rounded-full overflow-hidden border border-blue-100">
+                    <div id="progress-bar" class="bg-gradient-to-r from-brand-500 to-sky-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loc chuong -->
+        <section>
+            <div class="flex flex-wrap gap-2" id="chapter-nav"></div>
+        </section>
+
+        <!-- Danh sach cau hoi trac nghiem -->
+        <section id="questions-container" class="space-y-5"></section>
+
+        <!-- Phan tu luan tu cham (hien sau khi nop bai) -->
+        <section id="essay-section" class="hidden bg-white rounded-2xl shadow-md border-2 border-brand-200 p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-xl font-extrabold text-brand-800">Tự Chấm Phần Tự Luận & Lưu Kết Quả</h2>
+                    <p class="text-sm text-slate-500">Đối chiếu đáp án gợi ý, nhập điểm từng câu tự luận rồi bấm Lưu để ghi vào Bảng tổng hợp.</p>
+                </div>
+                <span id="mcq-summary-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full"></span>
+            </div>
+
+            <div id="essay-container" class="space-y-4"></div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="text-sm space-y-1">
+                    <div>Điểm Trắc nghiệm (thang 7.0): <strong id="score-mcq" class="text-slate-900">0.00</strong></div>
+                    <div>Điểm Tự luận tự chấm (tối đa 3.0): <strong id="score-essay" class="text-slate-900">0.00</strong></div>
+                    <div class="text-base">Tổng điểm: <strong id="score-total" class="text-brand-700 text-lg">0.00</strong> / 10</div>
+                </div>
+                <button id="btn-save" onclick="saveResultToSheet()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                    Lưu kết quả
+                </button>
+            </div>
+            <p id="save-status" class="text-sm font-semibold"></p>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-blue-100 mt-12 py-5 text-center text-sm text-slate-500">
+        Toán 8 - Học kì 1 (Kết nối tri thức với cuộc sống) • Hỗ trợ thi thử, tự chấm tự luận & lưu lịch sử
+    </footer>
+
+    <script>
+        // GAN LINK WEB APP (/exec) CUA GOOGLE APPS SCRIPT VAO DAY
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec';
+        const EXAM_META = {
+            mon: 'Toán',
+            khoi: '8',
+            hocKy: 'HK1',
+            tenBai: 'Toán 8 - HK1 (Kết nối tri thức)'
+        };
+
+        const chapters = [
+            { id: 'all', name: 'Tổng hợp (25 câu)', shortName: 'Tất cả' },
+            { id: 1, name: 'Chương I: Đa thức', shortName: 'Chương I' },
+            { id: 2, name: 'Chương II: Hằng đẳng thức đáng nhớ', shortName: 'Chương II' },
+            { id: 3, name: 'Chương III: Tứ giác', shortName: 'Chương III' },
+            { id: 4, name: 'Chương IV: Định lí Thalès', shortName: 'Chương IV' },
+            { id: 5, name: 'Chương V: Dữ liệu và biểu đồ', shortName: 'Chương V' }
+        ];
+
+        const questionsData = [
+            { id: 1, chapter: 1, question: "Trong các biểu thức sau, biểu thức nào là đơn thức?", options: ["$3x^2y - 1$", "$-5x^3y^2$", "$\\dfrac{2x}{y}$", "$x + y^2$"], answer: 1, explanation: "Đơn thức là biểu thức đại số chỉ gồm một số, một biến hoặc một tích giữa các số và các biến. Do đó $-5x^3y^2$ là đơn thức." },
+            { id: 2, chapter: 1, question: "Bậc của đa thức $P = 5x^4y^2 - 7x^3y^5 + 2xy - 5x^4y^2$ là:", options: ["6", "7", "8", "5"], answer: 2, explanation: "Thu gọn: $P = -7x^3y^5 + 2xy$. Hạng tử $-7x^3y^5$ có bậc $3 + 5 = 8$." },
+            { id: 3, chapter: 1, question: "Đơn thức nào sau đây đồng dạng với đơn thức $4x^2y^3$?", options: ["$4x^3y^2$", "$-\\dfrac{1}{2}x^2y^3$", "$4x^2y$", "$2x^2y^3z$"], answer: 1, explanation: "Hai đơn thức đồng dạng có hệ số khác $0$ và cùng phần biến $x^2y^3$." },
+            { id: 4, chapter: 1, question: "Kết quả của phép nhân $2x(3x^2 - 5x + 1)$ là:", options: ["$6x^3 - 10x^2 + 2x$", "$6x^2 - 10x + 2$", "$6x^3 - 5x + 1$", "$6x^3 + 10x^2 + 2x$"], answer: 0, explanation: "Nhân phân phối: $2x \\cdot 3x^2 - 2x \\cdot 5x + 2x \\cdot 1 = 6x^3 - 10x^2 + 2x$." },
+            { id: 5, chapter: 1, question: "Kết quả của phép chia $(12x^4y^3 - 6x^3y^2) : (3x^2y^2)$ là:", options: ["$4x^2y - 2x$", "$4x^2y - 2xy$", "$4x^2 - 2x$", "$9x^2y - 3x$"], answer: 0, explanation: "Chia từng hạng tử cho $3x^2y^2$ được $4x^2y - 2x$." },
+            { id: 6, chapter: 2, question: "Khai triển hằng đẳng thức $(2x - 3)^2$ ta được:", options: ["$4x^2 - 6x + 9$", "$4x^2 - 12x + 9$", "$2x^2 - 12x + 9$", "$4x^2 + 12x + 9$"], answer: 1, explanation: "$(2x - 3)^2 = 4x^2 - 12x + 9$." },
+            { id: 7, chapter: 2, question: "Rút gọn biểu thức $(x - 5)(x + 5) - x^2$ ta được kết quả:", options: ["$25$", "$-25$", "$2x^2 - 25$", "$-10x$"], answer: 1, explanation: "$(x^2 - 25) - x^2 = -25$." },
+            { id: 8, chapter: 2, question: "Biểu thức $x^3 + 8$ được viết dưới dạng tích là:", options: ["$(x + 2)(x^2 + 2x + 4)$", "$(x + 2)(x^2 - 2x + 4)$", "$(x - 2)(x^2 + 2x + 4)$", "$(x + 2)^3$"], answer: 1, explanation: "$x^3 + 2^3 = (x + 2)(x^2 - 2x + 4)$." },
+            { id: 9, chapter: 2, question: "Phân tích đa thức $5x^2 - 10x$ thành nhân tử ta được:", options: ["$5x(x - 2)$", "$5x(x - 10)$", "$5(x^2 - 2)$", "$x(5x - 2)$"], answer: 0, explanation: "Đặt nhân tử chung $5x$ ra ngoài: $5x(x - 2)$." },
+            { id: 10, chapter: 2, question: "Giá trị của biểu thức $A = x^3 - 3x^2 + 3x - 1$ tại $x = 11$ là:", options: ["$100$", "$1000$", "$121$", "$1331$"], answer: 1, explanation: "$A = (x - 1)^3 = 10^3 = 1000$." },
+            { id: 11, chapter: 3, question: "Tổng số đo các góc trong một tứ giác bằng:", options: ["$180^\\circ$", "$270^\\circ$", "$360^\\circ$", "$540^\\circ$"], answer: 2, explanation: "Tổng các góc trong một tứ giác luôn bằng $360^\\circ$." },
+            { id: 12, chapter: 3, question: "Trong các dấu hiệu sau, dấu hiệu nào cho biết một hình thang là hình thang cân?", options: ["Hai cạnh bên bằng nhau", "Hai góc kề một đáy bằng nhau", "Hai góc đối bằng nhau", "Hai cạnh đáy bằng nhau"], answer: 1, explanation: "Hình thang có hai góc kề một đáy bằng nhau là hình thang cân." },
+            { id: 13, chapter: 3, question: "Khẳng định nào sau đây là SAI về hình bình hành?", options: ["Các cạnh đối song song và bằng nhau", "Các góc đối bằng nhau", "Hai đường chéo cắt nhau tại trung điểm của mỗi đường", "Hai đường chéo vuông góc với nhau"], answer: 3, explanation: "Hai đường chéo vuông góc là tính chất của hình thoi." },
+            { id: 14, chapter: 3, question: "Hình bình hành có hai đường chéo bằng nhau là:", options: ["Hình thoi", "Hình chữ nhật", "Hình thang cân", "Hình vuông"], answer: 1, explanation: "Dấu hiệu nhận biết hình chữ nhật." },
+            { id: 15, chapter: 3, question: "Hình chữ nhật có hai đường chéo vuông góc với nhau là:", options: ["Hình bình hành", "Hình thoi", "Hình vuông", "Hình thang cân"], answer: 2, explanation: "Dấu hiệu nhận biết hình vuông." },
+            { id: 16, chapter: 4, question: "Cho $\\Delta ABC$, đường thẳng $d$ song song với $BC$ cắt $AB, AC$ lần lượt tại $M$ và $N$. Theo định lí Thalès, tỉ lệ thức nào sau đây đúng?", options: ["$\\dfrac{AM}{AB} = \\dfrac{AN}{AC}$", "$\\dfrac{AM}{MB} = \\dfrac{NC}{AN}$", "$\\dfrac{AM}{AC} = \\dfrac{AN}{AB}$", "$\\dfrac{MB}{AB} = \\dfrac{AN}{NC}$"], answer: 0, explanation: "Theo định lí Thalès: $\\dfrac{AM}{AB} = \\dfrac{AN}{AC}$." },
+            { id: 17, chapter: 4, question: "Cho $\\Delta ABC$ có $MN \\parallel BC$ ($M \\in AB, N \\in AC$). Biết $AM = 2\\text{ cm}, MB = 4\\text{ cm}, AN = 3\\text{ cm}$. Độ dài đoạn thẳng $NC$ là:", options: ["$4\\text{ cm}$", "$6\\text{ cm}$", "$5\\text{ cm}$", "$1{,}5\\text{ cm}$"], answer: 1, explanation: "$NC = \\dfrac{4 \\cdot 3}{2} = 6\\text{ cm}$." },
+            { id: 18, chapter: 4, question: "Cho $\\Delta ABC$, gọi $D$ và $E$ lần lượt là trung điểm của $AB$ và $AC$. Nếu $BC = 10\\text{ cm}$ thì độ dài đoạn thẳng $DE$ là:", options: ["$20\\text{ cm}$", "$5\\text{ cm}$", "$10\\text{ cm}$", "$2{,}5\\text{ cm}$"], answer: 1, explanation: "$DE = \\dfrac{1}{2} BC = 5\\text{ cm}$." },
+            { id: 19, chapter: 4, question: "Cho $\\Delta ABC$ có $AD$ là đường phân giác trong ($D \\in BC$). Biết $AB = 4\\text{ cm}, AC = 6\\text{ cm}$. Tỉ số $\\dfrac{DB}{DC}$ bằng:", options: ["$\\dfrac{3}{2}$", "$\\dfrac{2}{3}$", "$\\dfrac{2}{5}$", "$\\dfrac{3}{5}$"], answer: 1, explanation: "$\\dfrac{DB}{DC} = \\dfrac{AB}{AC} = \\dfrac{4}{6} = \\dfrac{2}{3}$." },
+            { id: 20, chapter: 4, question: "Cho $\\Delta ABC$ có $M \\in AB, N \\in AC$. Điều kiện nào sau đây suy ra được $MN \\parallel BC$ theo định lí Thalès đảo?", options: ["$\\dfrac{AM}{AB} = \\dfrac{AN}{AC}$", "$\\dfrac{AM}{MB} = \\dfrac{NC}{AC}$", "$\\dfrac{AM}{AC} = \\dfrac{AN}{AB}$", "$AM + AN = MB + NC$"], answer: 0, explanation: "Định lí Thalès đảo: $\\dfrac{AM}{AB} = \\dfrac{AN}{AC} \\Rightarrow MN \\parallel BC$." },
+            { id: 21, chapter: 5, question: "Trong các dữ liệu sau đây, dữ liệu nào là dữ liệu định tính?", options: ["Chiều cao của học sinh lớp 8A (tính bằng cm)", "Số anh chị em trong gia đình của mỗi học sinh", "Màu sắc yêu thích của các bạn trong lớp (Xanh, Đỏ, Vàng...)", "Điểm kiểm tra giữa kì môn Toán"], answer: 2, explanation: "Màu sắc yêu thích là dữ liệu định tính." },
+            { id: 22, chapter: 5, question: "Trong các dữ liệu số (định lượng) sau, dữ liệu nào là dữ liệu rời rạc?", options: ["Cân nặng của học sinh (kg)", "Thời gian chạy cự li 100m (giây)", "Số học sinh vắng mặt mỗi ngày trong tuần", "Nhiệt độ trung bình các ngày trong tháng ($^\\circ\\text{C}$)"], answer: 2, explanation: "Số học sinh vắng mặt là dữ liệu rời rạc." },
+            { id: 23, chapter: 5, question: "Để biểu diễn **tỉ lệ phần trăm** các loại sách trong thư viện trường, ta nên chọn loại biểu đồ nào?", options: ["Biểu đồ đoạn thẳng", "Biểu đồ hình quạt tròn", "Biểu đồ cột kép", "Biểu đồ tranh"], answer: 1, explanation: "Biểu đồ hình quạt tròn biểu diễn tỉ lệ phần trăm." },
+            { id: 24, chapter: 5, question: "Để theo dõi sự thay đổi nhiệt độ trung bình của Hà Nội qua các tháng trong năm, biểu đồ nào là phù hợp nhất?", options: ["Biểu đồ hình quạt tròn", "Biểu đồ đoạn thẳng", "Biểu đồ tranh", "Biểu đồ Venn"], answer: 1, explanation: "Biểu đồ đoạn thẳng phù hợp theo dõi xu hướng theo thời gian." },
+            { id: 25, chapter: 5, question: "Trong biểu đồ hình quạt tròn của 200 học sinh khối 8, loại Tốt chiếm $25\\%$. Số học sinh xếp loại Tốt là:", options: ["25 học sinh", "40 học sinh", "50 học sinh", "75 học sinh"], answer: 2, explanation: "$200 \\times 25\\% = 50$ học sinh." }
+        ];
+
+        const essayQuestions = [
+            { id: 'tl1', title: 'Câu TL1 (1.5 điểm)', prompt: 'Rút gọn biểu thức $A = (x - 2)^2 - (x + 2)(x - 2)$.', answer: '$A = (x^2 - 4x + 4) - (x^2 - 4) = -4x + 8$.', maxScore: 1.5 },
+            { id: 'tl2', title: 'Câu TL2 (1.5 điểm)', prompt: 'Nêu hai dấu hiệu nhận biết hình chữ nhật từ một hình bình hành.', answer: 'Hình bình hành có một góc vuông hoặc hai đường chéo bằng nhau.', maxScore: 1.5 }
+        ];
+
+        let currentChapter = 'all';
+        let userAnswers = {};
+        let isSubmitted = false;
+        let elapsedSeconds = 0;
+        let timerId = null;
+        let mcqScoreScaled = 0;
+        let mcqCorrectCount = 0;
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!isSubmitted) {
+                    elapsedSeconds++;
+                    document.getElementById('timer-display').textContent = formatTime(elapsedSeconds);
+                }
+            }, 1000);
+        }
+
+        function renderMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderChapterNav() {
+            const nav = document.getElementById('chapter-nav');
+            nav.innerHTML = chapters.map(ch => {
+                const active = currentChapter === ch.id;
+                return `<button onclick="selectChapter(${typeof ch.id === 'string' ? `'${ch.id}'` : ch.id})"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${active ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-600 border-blue-100 hover:bg-blue-50'}">${ch.name}</button>`;
+            }).join('');
+        }
+
+        function selectChapter(id) {
+            currentChapter = id;
+            renderChapterNav();
+            renderQuestions();
+        }
+
+        function updateProgress() {
+            const total = questionsData.length;
+            const answered = Object.keys(userAnswers).length;
+            const pct = Math.round((answered / total) * 100);
+            document.getElementById('progress-label').textContent = `Đã chọn: ${answered} / ${total} câu trắc nghiệm`;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderQuestions() {
+            const list = currentChapter === 'all' ? questionsData : questionsData.filter(q => q.chapter === currentChapter);
+            const labels = ['A', 'B', 'C', 'D'];
+            document.getElementById('questions-container').innerHTML = list.map((q, i) => {
+                const picked = userAnswers[q.id];
+                const chInfo = chapters.find(c => c.id === q.chapter);
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
+                        <div class="bg-blue-50/70 px-5 py-3 border-b border-blue-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-brand-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Câu ${i + 1}</span>
+                                <span class="text-xs font-semibold text-brand-700 bg-brand-100 px-2.5 py-1 rounded-lg">${chInfo ? chInfo.shortName : ''}</span>
+                            </div>
+                            <span class="text-xs font-semibold ${picked !== undefined ? 'text-brand-700' : 'text-slate-400'}">${picked !== undefined ? 'Đã chọn ' + labels[picked] : 'Chưa chọn'}</span>
+                        </div>
+                        <div class="p-5 sm:p-6">
+                            <h3 class="text-base sm:text-lg font-semibold text-slate-800 mb-4">${q.question}</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${q.options.map((opt, idx) => {
+                                    let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50';
+                                    let badge = 'bg-white border-slate-300 text-slate-600';
+                                    if (!isSubmitted && picked === idx) {
+                                        cls = 'bg-brand-50 border-brand-600 text-brand-900 ring-1 ring-brand-600';
+                                        badge = 'bg-brand-600 border-brand-600 text-white';
+                                    }
+                                    if (isSubmitted) {
+                                        if (idx === q.answer) {
+                                            cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500';
+                                            badge = 'bg-emerald-500 border-emerald-500 text-white';
+                                        } else if (picked === idx) {
+                                            cls = 'bg-rose-50 border-rose-500 text-rose-900 ring-1 ring-rose-500';
+                                            badge = 'bg-rose-500 border-rose-500 text-white';
+                                        } else {
+                                            cls = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+                                        }
+                                    }
+                                    return `<button ${isSubmitted ? 'disabled' : ''} onclick="chooseAnswer(${q.id}, ${idx})"
+                                        class="option-btn w-full text-left p-3.5 rounded-xl border-2 flex items-center gap-3 ${cls} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+                                        <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 ${badge}">${labels[idx]}</span>
+                                        <span class="text-sm sm:text-base font-medium">${opt}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            ${isSubmitted ? `
+                                <div class="mt-4 p-4 rounded-xl border ${picked === q.answer ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} text-sm">
+                                    <strong>${picked === q.answer ? 'Lời giải:' : 'Đáp án đúng ' + labels[q.answer] + ' — Lời giải:'}</strong> ${q.explanation}
+                                </div>` : ''}
+                        </div>
+                    </article>`;
+            }).join('');
+            renderMath();
+        }
+
+        function chooseAnswer(qid, idx) {
+            if (isSubmitted) return;
+            userAnswers[qid] = idx;
+            updateProgress();
+            renderQuestions();
+        }
+
+        function renderEssaySection() {
+            document.getElementById('essay-container').innerHTML = essayQuestions.map(e => `
+                <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/60">
+                    <div class="font-bold text-slate-800">${e.title}: ${e.prompt}</div>
+                    <div class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                        <strong>Đáp án gợi ý:</strong> ${e.answer}
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        Điểm tự chấm (0 - ${e.maxScore}):
+                        <input type="number" step="0.25" min="0" max="${e.maxScore}" value="0" data-max="${e.maxScore}"
+                            oninput="recalcScores()" class="essay-input w-24 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                    </label>
+                </div>`).join('');
+            renderMath();
+        }
+
+        function recalcScores() {
+            let essayTotal = 0;
+            document.querySelectorAll('.essay-input').forEach(inp => {
+                const max = Number(inp.dataset.max);
+                let val = Number(inp.value || 0);
+                if (val < 0) val = 0;
+                if (val > max) val = max;
+                inp.value = val;
+                essayTotal += val;
+            });
+            document.getElementById('score-mcq').textContent = mcqScoreScaled.toFixed(2);
+            document.getElementById('score-essay').textContent = essayTotal.toFixed(2);
+            document.getElementById('score-total').textContent = (mcqScoreScaled + essayTotal).toFixed(2);
+        }
+
+        function submitExam() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                alert('Vui lòng nhập Họ và tên trước khi nộp bài.');
+                document.getElementById('student-name').focus();
+                return;
+            }
+            localStorage.setItem('student_name', name);
+            localStorage.setItem('student_class', document.getElementById('student-class').value.trim());
+
+            isSubmitted = true;
+            clearInterval(timerId);
+            document.getElementById('exam-status').textContent = 'Đã nộp bài';
+            document.getElementById('btn-submit').disabled = true;
+            document.getElementById('btn-submit').classList.add('opacity-60');
+
+            mcqCorrectCount = 0;
+            questionsData.forEach(q => { if (userAnswers[q.id] === q.answer) mcqCorrectCount++; });
+            mcqScoreScaled = (mcqCorrectCount / questionsData.length) * 7;
+
+            document.getElementById('mcq-summary-badge').textContent = `Trắc nghiệm đúng: ${mcqCorrectCount}/${questionsData.length}`;
+            document.getElementById('essay-section').classList.remove('hidden');
+            renderQuestions();
+            renderEssaySection();
+            recalcScores();
+            document.getElementById('essay-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetExam() {
+            userAnswers = {};
+            isSubmitted = false;
+            elapsedSeconds = 0;
+            mcqScoreScaled = 0;
+            mcqCorrectCount = 0;
+            document.getElementById('timer-display').textContent = '00:00';
+            document.getElementById('exam-status').textContent = 'Đang làm bài';
+            document.getElementById('btn-submit').disabled = false;
+            document.getElementById('btn-submit').classList.remove('opacity-60');
+            document.getElementById('essay-section').classList.add('hidden');
+            document.getElementById('save-status').textContent = '';
+            updateProgress();
+            renderQuestions();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function saveResultToSheet() {
+            const name = document.getElementById('student-name').value.trim();
+            const lop = document.getElementById('student-class').value.trim();
+            const diemTL = Number(document.getElementById('score-essay').textContent);
+            const statusEl = document.getElementById('save-status');
+
+            if (!APPS_SCRIPT_URL.includes('/exec') || APPS_SCRIPT_URL.includes('YOUR_DEPLOY_ID')) {
+                statusEl.className = 'text-sm font-semibold text-amber-700';
+                statusEl.textContent = 'Chưa gắn link Google Apps Script (APPS_SCRIPT_URL) trong file HTML.';
+                return;
+            }
+
+            statusEl.className = 'text-sm font-semibold text-blue-700';
+            statusEl.textContent = 'Đang lưu kết quả...';
+
+            const payload = {
+                hoTen: name,
+                lop,
+                ...EXAM_META,
+                diemTN: Number(mcqScoreScaled.toFixed(2)),
+                diemTL: Number(diemTL.toFixed(2)),
+                thoiGianLam: formatTime(elapsedSeconds)
+            };
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                statusEl.className = 'text-sm font-semibold text-emerald-700';
+                statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Anh có thể mở Bảng tổng hợp để kiểm tra.';
+            } catch (err) {
+                statusEl.className = 'text-sm font-semibold text-rose-600';
+                statusEl.textContent = 'Lỗi khi gửi: ' + err.message;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('student-name').value = localStorage.getItem('student_name') || '';
+            document.getElementById('student-class').value = localStorage.getItem('student_class') || '';
+            renderChapterNav();
+            updateProgress();
+            renderQuestions();
+            startTimer();
+            setTimeout(renderMath, 400);
+        });
+    </script>
 </body>
 </html>
