@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thi Thử Cuối HK I - Toán 9 (Đề 1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg-paper: #f9f8f3;
+      --ink: #1a1a1a;
+      --mint: #cbe4e2;
+      --cream-yellow: #fbeab0;
+      --teal-border: #6a9997;
+      --teal-dark: #4a7573;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, rgba(106, 153, 151, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(106, 153, 151, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    h1, h2, h3, .font-heading { font-family: 'Montserrat', sans-serif; }
+    .card-notebook {
+      background-color: #ffffff;
+      border: 1.5px solid var(--teal-border);
+      box-shadow: 0 4px 12px rgba(26, 26, 26, 0.04);
+    }
+    .header-split {
+      background: linear-gradient(90deg, var(--mint) 0%, var(--mint) 50%, var(--cream-yellow) 50%, var(--cream-yellow) 100%);
+      border-bottom: 1.5px solid var(--teal-border);
+    }
+    .option-btn { transition: all 0.18s ease; }
+    .option-btn:hover:not(:disabled) {
+      background-color: #f0f7f6;
+      border-color: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+    .katex { font-size: 1.05em; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-[#6A9997] bg-[#F9F8F3]/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="px-3 py-1.5 rounded-xl bg-[#CBE4E2] hover:bg-[#b5d8d5] border border-[#6A9997] text-xs font-bold text-[#1A1A1A] transition">
+          ← Trang chủ
+        </a>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#1A1A1A]">
+            ĐỀ 1 – KIỂM TRA CUỐI HK I TOÁN 9
+          </h1>
+          <p class="text-xs text-[#4a7573] font-medium">Chế độ thi thử • Trắc nghiệm (4,0đ) + Tự luận tự chấm (6,0đ)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 bg-white border border-[#6A9997] rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm">
+        <span>Thời gian: <strong id="timer-display" class="font-heading text-[#1A1A1A] tabular-nums">00:00</strong></span>
+        <span class="text-[#6A9997]">|</span>
+        <span id="exam-status" class="text-[#4a7573]">Đang làm bài</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- Thông tin thí sinh & Nút điều khiển -->
+    <section class="card-notebook rounded-2xl overflow-hidden">
+      <div class="header-split px-5 py-2.5 flex items-center justify-between">
+        <span class="font-heading font-bold text-xs sm:text-sm uppercase tracking-wide text-[#1A1A1A]">
+          Thông tin học sinh
+        </span>
+        <span class="font-heading font-bold text-xs sm:text-sm uppercase tracking-wide text-[#1A1A1A]">
+          Thời gian gợi ý: 90 phút
+        </span>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#4a7573] mb-1">Họ và tên (bắt buộc) *</label>
+            <input id="student-name" type="text" placeholder="Ví dụ: Nguyễn Văn An"
+              class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/60 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#4a7573] mb-1">Lớp (không bắt buộc)</label>
+            <input id="student-class" type="text" placeholder="Ví dụ: 9A"
+              class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/60 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="btn-submit" onclick="submitExam()"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-[#4a7573] hover:bg-[#3a5e5c] text-white font-bold text-sm shadow-sm cursor-pointer">
+              Nộp bài
+            </button>
+            <button onclick="resetExam()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-300 font-semibold text-sm cursor-pointer">
+              Làm lại
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs sm:text-sm font-semibold text-[#4a7573] mb-1.5">
+            <span id="progress-label">Đã chọn: 0 / 16 câu trắc nghiệm</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="w-full bg-[#CBE4E2]/40 h-2.5 rounded-full overflow-hidden border border-[#6A9997]/40">
+            <div id="progress-bar" class="bg-[#4a7573] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN I: TRẮC NGHIỆM -->
+    <section id="part-1" class="space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
+          <span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>
+          PHẦN I. TRẮC NGHIỆM KHÁCH QUAN (4,0 ĐIỂM)
+        </h2>
+        <p class="text-sm text-[#4a7573] mt-1">
+          Chọn một đáp án đúng nhất cho mỗi câu hỏi (0,25 điểm/câu). Đáp án và lời giải chỉ hiện sau khi bấm <strong>Nộp bài</strong>.
+        </p>
+      </div>
+      <div id="mcq-container" class="space-y-4"></div>
+    </section>
+
+    <!-- PHẦN II: TỰ LUẬN (LUÔN HIỆN ĐỂ LÀM NHÁP, Ô TỰ CHẤM & LỜI GIẢI HIỆN KHI NỘP BÀI) -->
+    <section id="part-2" class="space-y-4 pt-2">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
+          <span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>
+          PHẦN II. TỰ LUẬN (6,0 ĐIỂM)
+        </h2>
+        <p class="text-sm text-[#4a7573] mt-1">
+          Ghi nháp bài làm ở ô bên dưới mỗi bài. Sau khi bấm <strong>Nộp bài</strong>, hướng dẫn giải sẽ mở ra để em tự chấm điểm và lưu kết quả.
+        </p>
+      </div>
+      <div id="essay-container" class="space-y-5"></div>
+    </section>
+
+    <!-- TỔNG KẾT & LƯU ĐIỂM (HIỆN SAU KHI NỘP BÀI) -->
+    <section id="result-panel" class="hidden card-notebook rounded-2xl p-5 sm:p-6 space-y-4 border-2 border-[#4a7573]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#6A9997]/40 pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A]">Tổng Kết Điểm & Lưu Kết Quả</h2>
+          <p class="text-sm text-[#4a7573]">Kiểm tra lại điểm tự luận đã nhập ở từng bài phía trên rồi bấm <strong>Lưu kết quả</strong>.</p>
+        </div>
+        <span id="mcq-summary-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full"></span>
+      </div>
+
+      <div class="bg-[#FBEAB0]/40 border border-[#6A9997] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm space-y-1">
+          <div>Điểm Trắc nghiệm (thang 4,0): <strong id="score-mcq">0.00</strong></div>
+          <div>Điểm Tự luận tự chấm (tối đa 6,0): <strong id="score-essay">0.00</strong></div>
+          <div class="text-base">Tổng điểm: <strong id="score-total" class="text-[#1A1A1A] text-lg">0.00</strong> / 10</div>
+        </div>
+        <button id="btn-save" onclick="saveResultToSheet()"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+          Lưu kết quả
+        </button>
+      </div>
+      <p id="save-status" class="text-sm font-semibold"></p>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-[#4a7573] mt-10">
+    Đề kiểm tra cuối học kỳ I – Toán 9 (2026 – 2027) • Kết nối tri thức với cuộc sống
+  </footer>
+
+  <script>
+    // GẮN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO ĐÂY
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec';
+    const EXAM_META = {
+      mon: 'Toán',
+      khoi: '9',
+      hocKy: 'HK1',
+      tenBai: 'Toán 9 - HK1 (Đề 1)'
+    };
+
+    const mcqData = [
+      {
+        id: 1,
+        question: 'Phương trình nào sau đây là phương trình bậc nhất hai ẩn $x$ và $y$?',
+        options: { A: '$2x - y^2 = 4$', B: '$3x + 0y = 6$', C: '$0x + 0y = -2$', D: '$2xy - y = 5$' },
+        answer: 'B',
+        explanation: 'Phương trình bậc nhất hai ẩn $x$ và $y$ có dạng $ax + by = c$ ($a \\ne 0$ hoặc $b \\ne 0$). Phương trình $3x + 0y = 6$ có $a = 3 \\ne 0, b = 0, c = 6$ thỏa mãn.'
+      },
+      {
+        id: 2,
+        question: 'Hệ phương trình $\\begin{cases} 2x - y = 5 \\\\ x + 2y = 0 \\end{cases}$ có nghiệm là:',
+        options: { A: '$(2; -1)$', B: '$(1; -3)$', C: '$(2; 1)$', D: '$(3; 1)$' },
+        answer: 'A',
+        explanation: 'Từ phương trình hai có $x = -2y$. Thế vào phương trình một: $2(-2y) - y = 5 \\Leftrightarrow y = -1$, suy ra $x = 2$. Nghiệm là $(2; -1)$.'
+      },
+      {
+        id: 3,
+        question: 'Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn $x$?',
+        options: { A: '$\\dfrac{2}{x - 1} + 3 > 0$', B: '$0x - 4 \\ge 0$', C: '$5 - 2x \\le 0$', D: '$x^2 + 3x - 1 < 0$' },
+        answer: 'C',
+        explanation: 'Bất phương trình $5 - 2x \\le 0$ có dạng $ax + b \\le 0$ với $a = -2 \\ne 0, b = 5$ nên là bất phương trình bậc nhất một ẩn.'
+      },
+      {
+        id: 4,
+        question: 'Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Khẳng định nào sau đây <strong>sai</strong>?',
+        options: { A: '$\\sin B = \\dfrac{AC}{BC}$', B: '$\\cos C = \\dfrac{AC}{BC}$', C: '$\\tan B = \\dfrac{AH}{BH}$', D: '$\\cot B = \\dfrac{BC}{AC}$' },
+        answer: 'D',
+        explanation: 'Trong tam giác vuông $ABC$ vuông tại $A$, $\\cot B = \\dfrac{AB}{AC}$ (không phải $\\dfrac{BC}{AC}$).'
+      },
+      {
+        id: 5,
+        question: 'Căn bậc hai của $64$ là:',
+        options: { A: '$8$', B: '$-8$', C: '$8$ và $-8$', D: '$4096$' },
+        answer: 'C',
+        explanation: 'Vì $8^2 = 64$ và $(-8)^2 = 64$ nên các căn bậc hai của $64$ là $8$ và $-8$.'
+      },
+      {
+        id: 6,
+        question: 'Giá trị của biểu thức $\\sqrt{18} \\cdot \\sqrt{2}$ là:',
+        options: { A: '$36$', B: '$6$', C: '$-6$', D: '$9$' },
+        answer: 'B',
+        explanation: '$\\sqrt{18} \\cdot \\sqrt{2} = \\sqrt{18 \\cdot 2} = \\sqrt{36} = 6$.'
+      },
+      {
+        id: 7,
+        question: 'Giá trị của biểu thức $\\sqrt[3]{-8} + \\sqrt[3]{125}$ bằng:',
+        options: { A: '$3$', B: '$7$', C: '$-3$', D: '$-7$' },
+        answer: 'A',
+        explanation: '$\\sqrt[3]{-8} + \\sqrt[3]{125} = -2 + 5 = 3$.'
+      },
+      {
+        id: 8,
+        question: 'Điều kiện xác định của biểu thức $\\sqrt{2x - 6}$ là:',
+        options: { A: '$x > 3$', B: '$x \\ge 3$', C: '$x \\le 3$', D: '$x \\ge -3$' },
+        answer: 'B',
+        explanation: 'Xác định khi $2x - 6 \\ge 0 \\Leftrightarrow x \\ge 3$.'
+      },
+      {
+        id: 9,
+        question: 'Rút gọn biểu thức $\\sqrt{(2 - \\sqrt{5})^2}$ ta được:',
+        options: { A: '$2 - \\sqrt{5}$', B: '$\\sqrt{5} - 2$', C: '$2 + \\sqrt{5}$', D: '$-2 - \\sqrt{5}$' },
+        answer: 'B',
+        explanation: '$\\sqrt{(2 - \\sqrt{5})^2} = |2 - \\sqrt{5}| = \\sqrt{5} - 2$ vì $2 < \\sqrt{5}$.'
+      },
+      {
+        id: 10,
+        question: 'Khẳng định nào sau đây đúng với mọi số thực $a$?',
+        options: { A: '$\\sqrt[3]{a^3} = |a|$', B: '$\\sqrt[3]{a^3} = a$', C: '$\\sqrt[3]{-a^3} = a$', D: '$\\sqrt[3]{a^2} = a$' },
+        answer: 'B',
+        explanation: 'Với mọi số thực $a$, ta luôn có $\\sqrt[3]{a^3} = a$.'
+      },
+      {
+        id: 11,
+        question: 'Giá trị của biểu thức $\\dfrac{6}{\\sqrt{3} - 1}$ sau khi trục căn thức ở mẫu là:',
+        options: { A: '$3(\\sqrt{3} + 1)$', B: '$3(\\sqrt{3} - 1)$', C: '$\\sqrt{3} + 1$', D: '$6(\\sqrt{3} + 1)$' },
+        answer: 'A',
+        explanation: '$\\dfrac{6(\\sqrt{3} + 1)}{3 - 1} = 3(\\sqrt{3} + 1)$.'
+      },
+      {
+        id: 12,
+        question: 'Cho đường tròn $(O; 6\\text{ cm})$ và dây cung $AB = 6\\text{ cm}$. Tam giác $OAB$ là tam giác gì?',
+        options: { A: 'Tam giác vuông cân', B: 'Tam giác cân nhưng không đều', C: 'Tam giác đều', D: 'Tam giác tù' },
+        answer: 'C',
+        explanation: 'Vì $OA = OB = AB = 6\\text{ cm}$ nên $\\triangle OAB$ đều.'
+      },
+      {
+        id: 13,
+        question: 'Cho hai đường tròn $(O; 7\\text{ cm})$ và $(O\'; 2\\text{ cm})$. Nếu $OO\' = 4\\text{ cm}$ thì vị trí tương đối của hai đường tròn là:',
+        options: { A: 'Cắt nhau', B: 'Tiếp xúc ngoài', C: 'Tiếp xúc trong', D: 'Đựng nhau' },
+        answer: 'D',
+        explanation: '$OO\' = 4 < 7 - 2 = 5$ nên hai đường tròn đựng nhau.'
+      },
+      {
+        id: 14,
+        question: 'Cho đường thẳng $a$ và đường tròn $(O; R)$. Gọi $d$ là khoảng cách từ $O$ đến $a$. Đường thẳng $a$ cắt $(O; R)$ khi:',
+        options: { A: '$d = R$', B: '$d > R$', C: '$d < R$', D: '$d \\ge R$' },
+        answer: 'C',
+        explanation: 'Đường thẳng cắt đường tròn khi $d < R$.'
+      },
+      {
+        id: 15,
+        question: 'Cho đường tròn $(O)$ và hai điểm $M, N$ thuộc đường tròn sao cho số đo cung lớn $MN$ bằng $250^\\circ$. Góc ở tâm $\\widehat{MON}$ có số đo là:',
+        options: { A: '$250^\\circ$', B: '$125^\\circ$', C: '$110^\\circ$', D: '$55^\\circ$' },
+        answer: 'C',
+        explanation: 'Số đo cung nhỏ $MN$ là $360^\\circ - 250^\\circ = 110^\\circ$, nên $\\widehat{MON} = 110^\\circ$.'
+      },
+      {
+        id: 16,
+        question: 'Một hình quạt tròn có bán kính $R = 6\\text{ cm}$ và góc ở tâm $60^\\circ$. Diện tích hình quạt tròn đó là:',
+        options: { A: '$6\\pi\\text{ cm}^2$', B: '$12\\pi\\text{ cm}^2$', C: '$2\\pi\\text{ cm}^2$', D: '$36\\pi\\text{ cm}^2$' },
+        answer: 'A',
+        explanation: '$S_q = \\dfrac{60}{360}\\pi \\cdot 6^2 = 6\\pi\\text{ cm}^2$.'
+      }
+    ];
+
+    const essayData = [
+      {
+        id: 1, maxScore: 0.5, points: '0,5 điểm',
+        prompt: 'Giải phương trình: $(2x - 1)(x + 3) = (2x - 1)(3x - 2)$.',
+        rubric: 'Đưa về phương trình tích: 0,25đ • Tìm đúng hai nghiệm: 0,25đ',
+        solution: `<p>$(2x - 1)[(x + 3) - (3x - 2)] = 0 \\Leftrightarrow (2x - 1)(-2x + 5) = 0$.</p>
+          <p class="font-semibold">Nghiệm: $x = \\dfrac{1}{2}$ và $x = \\dfrac{5}{2}$.</p>`
+      },
+      {
+        id: 2, maxScore: 0.5, points: '0,5 điểm',
+        prompt: 'Giải bất phương trình và biểu diễn tập nghiệm trên trục số: $\\dfrac{2x - 1}{3} - \\dfrac{x + 2}{2} \\le 1$.',
+        rubric: 'Giải ra $x \\le 14$: 0,25đ • Biểu diễn đúng trên trục số: 0,25đ',
+        solution: `<p>Quy đồng mẫu chung $6$: $2(2x - 1) - 3(x + 2) \\le 6 \\Leftrightarrow x - 8 \\le 6 \\Leftrightarrow x \\le 14$.</p>
+          <p class="italic text-[#4a7573]">(Vẽ trục số, đánh dấu ngoặc vuông <code>]</code> tại $14$ quay trái, gạch phần lớn hơn $14$.)</p>`
+      },
+      {
+        id: 3, maxScore: 0.5, points: '0,5 điểm',
+        prompt: '<strong>Giải bài toán bằng cách lập hệ phương trình:</strong> Một ô tô đi từ A đến B với vận tốc dự định. Nếu tăng vận tốc thêm $10\\text{ km/h}$ thì đến sớm $30$ phút; nếu giảm vận tốc đi $10\\text{ km/h}$ thì đến muộn $45$ phút. Tính vận tốc dự định và quãng đường AB.',
+        rubric: 'Gọi ẩn, lập hệ đúng: 0,25đ • Giải và kết luận: 0,25đ',
+        solution: `<p>Đổi $30$ phút $= 0,5$h; $45$ phút $= 0,75$h. Gọi $x$ (km/h, $x>10$) là vận tốc, $y$ (giờ, $y>0,5$) là thời gian dự định.</p>
+          <p>Hệ: $\\begin{cases} -0,5x + 10y = 5 \\\\ 0,75x - 10y = 7,5 \\end{cases} \\Leftrightarrow \\begin{cases} x = 50 \\\\ y = 3 \\end{cases}$.</p>
+          <p class="font-semibold">Vận tốc dự định $50\\text{ km/h}$, quãng đường AB dài $150\\text{ km}$.</p>`
+      },
+      {
+        id: 4, maxScore: 1.0, points: '1,0 điểm',
+        prompt: '<p>a) (0,5đ) Rút gọn: $P = \\sqrt{20} - 2\\sqrt{45} + \\dfrac{1}{2}\\sqrt{80}$.</p><p class="mt-1">b) (0,5đ) Cho $Q = \\left(\\dfrac{1}{\\sqrt{x}-2} - \\dfrac{1}{\\sqrt{x}+2}\\right) : \\dfrac{4}{x-4}$ ($x \\ge 0, x \\ne 4$). Rút gọn $Q$ và tìm $x$ để $Q = \\dfrac{1}{3}$.</p>',
+        rubric: 'Câu a: 0,5đ • Câu b: rút gọn Q = 1 (0,25đ), kết luận không có x thỏa mãn (0,25đ)',
+        solution: `<p><strong>a)</strong> $P = 2\\sqrt{5} - 6\\sqrt{5} + 2\\sqrt{5} = -2\\sqrt{5}$.</p>
+          <p><strong>b)</strong> $Q = \\dfrac{4}{x-4} \\cdot \\dfrac{x-4}{4} = 1$. Vì $Q = 1$ nên không có $x$ thỏa mãn $Q = \\dfrac{1}{3}$.</p>`
+      },
+      {
+        id: 5, maxScore: 0.5, points: '0,5 điểm',
+        prompt: 'Tìm tất cả các giá trị của $x$ thỏa mãn: $\\sqrt{x^2 - 4x + 4} = 3 - x$.',
+        rubric: 'Đưa về $|x - 2| = 3 - x$ ($x \\le 3$): 0,25đ • Kết luận $x = 2,5$: 0,25đ',
+        solution: `<p>$|x - 2| = 3 - x$ (ĐK: $x \\le 3$). TH1 ($2 \\le x \\le 3$): $x - 2 = 3 - x \\Leftrightarrow x = 2,5$ (TM). TH2 ($x < 2$): $2 - x = 3 - x$ (vô nghiệm).</p>
+          <p class="font-semibold">Vậy $x = 2,5$.</p>`
+      },
+      {
+        id: 6, maxScore: 1.0, points: '1,0 điểm',
+        prompt: '<p>Người đứng trên đỉnh hải đăng cao $40\\text{ m}$ nhìn thấy thuyền cách chân hải đăng $75\\text{ m}$.</p><p class="mt-1">a) Tính góc hạ xuống chiếc thuyền (làm tròn đến độ).</p><p>b) Thuyền chạy thẳng về chân hải đăng đến khi góc hạ bằng $45^\\circ$. Hỏi thuyền đi thêm bao nhiêu mét?</p>',
+        rubric: 'Câu a: 0,5đ • Câu b: 0,5đ',
+        solution: `<p><strong>a)</strong> $\\tan \\widehat{ACB} = \\dfrac{40}{75} = \\dfrac{8}{15} \\Rightarrow \\widehat{ACB} \\approx 28^\\circ$.</p>
+          <p><strong>b)</strong> Khi góc hạ $45^\\circ$, $BD = AB = 40\\text{ m}$. Thuyền đi thêm $CD = 75 - 40 = 35\\text{ m}$.</p>`
+      },
+      {
+        id: 7, maxScore: 1.5, points: '1,5 điểm',
+        prompt: '<p>Cho $(O; R)$, điểm $A$ ngoài đường tròn với $OA = 2R$. Kẻ tiếp tuyến $AB, AC$ ($B, C$ là tiếp điểm). $H = OA \\cap BC$.</p><p class="mt-1">a) (0,5đ) Chứng minh $A, B, O, C$ cùng thuộc một đường tròn và $OA \\perp BC$ tại $H$.</p><p>b) (0,5đ) Tính $AB$ và $OH$ theo $R$.</p><p>c) (0,5đ) Kẻ đường kính $BD$. Chứng minh $CD \\parallel OA$.</p>',
+        rubric: 'Mỗi ý a, b, c đúng: 0,5đ',
+        solution: `<p><strong>a)</strong> $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$ nên $A, B, O, C$ thuộc đường tròn đường kính $OA$. $AB=AC, OB=OC$ nên $OA$ là trung trực của $BC$.</p>
+          <p><strong>b)</strong> $AB = \\sqrt{(2R)^2 - R^2} = R\\sqrt{3}$; $OH = \\dfrac{OB^2}{OA} = \\dfrac{R}{2}$.</p>
+          <p><strong>c)</strong> $OH$ là đường trung bình của $\\triangle BCD$ nên $OH \\parallel CD \\Rightarrow CD \\parallel OA$.</p>`
+      },
+      {
+        id: 8, maxScore: 0.5, points: '0,5 điểm',
+        prompt: 'Một chiếc mũ tai bèo có vành mũ tạo bởi hai đường tròn đồng tâm bán kính $10\\text{ cm}$ và $22\\text{ cm}$. Tính diện tích phần vành mũ ($\\pi \\approx 3,14$, làm tròn đến hàng đơn vị).',
+        rubric: 'Công thức hình vành khuyên: 0,25đ • Tính đúng $1206\\text{ cm}^2$: 0,25đ',
+        solution: `<p>$S = \\pi(22^2 - 10^2) \\approx 3,14 \\cdot 384 = 1205,76 \\approx 1206\\text{ cm}^2$.</p>`
+      }
+    ];
+
+    let userAnswers = {};
+    let isSubmitted = false;
+    let elapsedSeconds = 0;
+    let timerId = null;
+    let mcqCorrectCount = 0;
+    let mcqScoreScaled = 0;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!isSubmitted) {
+          elapsedSeconds++;
+          document.getElementById('timer-display').textContent = formatTime(elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function renderAllMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(userAnswers).length;
+      const pct = Math.round((answered / mcqData.length) * 100);
+      document.getElementById('progress-label').textContent = `Đã chọn: ${answered} / ${mcqData.length} câu trắc nghiệm`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderMCQs() {
+      document.getElementById('mcq-container').innerHTML = mcqData.map(q => {
+        const picked = userAnswers[q.id];
+        const btns = Object.entries(q.options).map(([key, val]) => {
+          let cls = 'option-btn border border-[#6A9997]/60 bg-white text-[#1A1A1A]';
+          if (!isSubmitted && picked === key) {
+            cls = 'option-btn border-2 border-[#4a7573] bg-[#CBE4E2]/50 font-semibold text-[#1A1A1A]';
+          }
+          if (isSubmitted) {
+            if (key === q.answer) {
+              cls = 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold';
+            } else if (picked === key) {
+              cls = 'border-2 border-red-500 bg-red-50 text-red-950 font-semibold';
+            } else {
+              cls = 'border border-[#6A9997]/40 bg-white opacity-60';
+            }
+          }
+          return `
+            <button type="button" ${isSubmitted ? 'disabled' : ''} onclick="chooseOption(${q.id}, '${key}')"
+              class="flex items-start gap-2.5 text-left w-full rounded-xl px-3.5 py-2.5 text-sm ${cls} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-[#CBE4E2]/70 border border-[#6A9997] flex items-center justify-center font-heading font-bold text-xs">${key}</span>
+              <span class="pt-0.5 leading-snug">${val}</span>
+            </button>`;
+        }).join('');
+
+        return `
+          <article class="card-notebook rounded-2xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-2.5 bg-[#CBE4E2]/40 border-b border-[#6A9997]/50 flex items-center justify-between">
+              <span class="font-heading font-bold text-sm text-[#1A1A1A]">Câu ${q.id}</span>
+              <span class="text-xs font-bold ${isSubmitted ? (picked === q.answer ? 'text-emerald-700' : 'text-red-700') : 'text-[#4a7573]'}">
+                ${isSubmitted ? (picked === q.answer ? '✓ Đúng (+0,25đ)' : `✗ Sai (Đáp án: ${q.answer})`) : (picked ? `Đã chọn ${picked}` : 'Chưa chọn')}
+              </span>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <p class="text-sm sm:text-[15px] font-medium leading-relaxed">${q.question}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${btns}</div>
+              ${isSubmitted ? `
+                <div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm">
+                  <div class="font-heading font-bold text-xs uppercase text-[#4a7573] mb-1">Lời giải chi tiết</div>
+                  <div>${q.explanation}</div>
+                </div>` : ''}
+            </div>
+          </article>`;
+      }).join('');
+      renderAllMath();
+    }
+
+    function renderEssays() {
+      document.getElementById('essay-container').innerHTML = essayData.map(item => `
+        <article class="card-notebook rounded-2xl overflow-hidden">
+          <div class="header-split px-4 sm:px-5 py-2.5 flex items-center justify-between">
+            <span class="font-heading font-bold text-sm text-[#1A1A1A]">Bài ${item.id}</span>
+            <span class="font-heading font-bold text-xs sm:text-sm text-[#1A1A1A]">${item.points}</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="text-sm sm:text-[15px] leading-relaxed">${item.prompt}</div>
+            <textarea id="essay-input-${item.id}" rows="3" placeholder="Ghi nháp bài làm tại đây..."
+              class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]"></textarea>
+            ${isSubmitted ? `
+              <div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm space-y-2">
+                <div class="font-heading font-bold text-xs uppercase text-[#4a7573]">Hướng dẫn giải & Biểu điểm</div>
+                <div class="space-y-1">${item.solution}</div>
+                <div class="pt-2 border-t border-[#6A9997]/30 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs italic text-[#4a7573]">${item.rubric}</span>
+                  <label class="inline-flex items-center gap-2 text-xs font-bold text-[#1A1A1A]">
+                    Điểm tự chấm (0 - ${item.maxScore}):
+                    <input type="number" step="0.25" min="0" max="${item.maxScore}" value="0" data-max="${item.maxScore}"
+                      oninput="recalcScores()" class="essay-score-input w-20 border border-[#6A9997] rounded-lg px-2 py-1 bg-white">
+                  </label>
+                </div>
+              </div>` : ''}
+          </div>
+        </article>`).join('');
+      renderAllMath();
+    }
+
+    function chooseOption(qid, key) {
+      if (isSubmitted) return;
+      userAnswers[qid] = key;
+      updateProgress();
+      renderMCQs();
+    }
+
+    function recalcScores() {
+      let essaySum = 0;
+      document.querySelectorAll('.essay-score-input').forEach(inp => {
+        const max = Number(inp.dataset.max);
+        let val = Number(inp.value || 0);
+        if (val < 0) val = 0;
+        if (val > max) val = max;
+        inp.value = val;
+        essaySum += val;
+      });
+      document.getElementById('score-mcq').textContent = mcqScoreScaled.toFixed(2);
+      document.getElementById('score-essay').textContent = essaySum.toFixed(2);
+      document.getElementById('score-total').textContent = (mcqScoreScaled + essaySum).toFixed(2);
+    }
+
+    function submitExam() {
+      const name = document.getElementById('student-name').value.trim();
+      if (!name) {
+        alert('Vui lòng nhập Họ và tên trước khi nộp bài.');
+        document.getElementById('student-name').focus();
+        return;
+      }
+      localStorage.setItem('student_name', name);
+      localStorage.setItem('student_class', document.getElementById('student-class').value.trim());
+
+      isSubmitted = true;
+      clearInterval(timerId);
+      document.getElementById('exam-status').textContent = 'Đã nộp bài';
+      document.getElementById('btn-submit').disabled = true;
+      document.getElementById('btn-submit').classList.add('opacity-60');
+
+      mcqCorrectCount = 0;
+      mcqData.forEach(q => { if (userAnswers[q.id] === q.answer) mcqCorrectCount++; });
+      mcqScoreScaled = mcqCorrectCount * 0.25;
+
+      document.getElementById('mcq-summary-badge').textContent = `Trắc nghiệm đúng: ${mcqCorrectCount}/${mcqData.length}`;
+      document.getElementById('result-panel').classList.remove('hidden');
+
+      renderMCQs();
+      renderEssays();
+      recalcScores();
+      document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetExam() {
+      userAnswers = {};
+      isSubmitted = false;
+      elapsedSeconds = 0;
+      mcqCorrectCount = 0;
+      mcqScoreScaled = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('exam-status').textContent = 'Đang làm bài';
+      document.getElementById('btn-submit').disabled = false;
+      document.getElementById('btn-submit').classList.remove('opacity-60');
+      document.getElementById('result-panel').classList.add('hidden');
+      document.getElementById('save-status').textContent = '';
+      updateProgress();
+      renderMCQs();
+      renderEssays();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveResultToSheet() {
+      const name = document.getElementById('student-name').value.trim();
+      const lop = document.getElementById('student-class').value.trim();
+      const diemTL = Number(document.getElementById('score-essay').textContent);
+      const statusEl = document.getElementById('save-status');
+
+      if (!APPS_SCRIPT_URL.includes('/exec') || APPS_SCRIPT_URL.includes('YOUR_DEPLOY_ID')) {
+        statusEl.className = 'text-sm font-semibold text-amber-700';
+        statusEl.textContent = 'Chưa gắn link Google Apps Script (APPS_SCRIPT_URL) trong file HTML.';
+        return;
+      }
+
+      statusEl.className = 'text-sm font-semibold text-blue-700';
+      statusEl.textContent = 'Đang lưu kết quả...';
+
+      const payload = {
+        hoTen: name,
+        lop,
+        ...EXAM_META,
+        diemTN: Number(mcqScoreScaled.toFixed(2)),
+        diemTL: Number(diemTL.toFixed(2)),
+        thoiGianLam: formatTime(elapsedSeconds)
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        statusEl.className = 'text-sm font-semibold text-emerald-700';
+        statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Mở Bảng tổng hợp để kiểm tra.';
+      } catch (err) {
+        statusEl.className = 'text-sm font-semibold text-rose-600';
+        statusEl.textContent = 'Lỗi khi gửi: ' + err.message;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('student-name').value = localStorage.getItem('student_name') || '';
+      document.getElementById('student-class').value = localStorage.getItem('student_class') || '';
+      updateProgress();
+      renderMCQs();
+      renderEssays();
+      startTimer();
+      setTimeout(renderAllMath, 400);
+    });
+  </script>
+</body>
+</html>
