@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-paper: #f9f8f3;
@@ -51,30 +53,25 @@
     .katex { font-size: 1.05em; }
     .katex-display { margin: 0.45rem 0; overflow-x: auto; overflow-y: hidden; }
 
-    #print-sheet { display: none; }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding-bottom: 0 !important;
-      }
-      header, main, footer, #image-modal { display: none !important; }
-      #print-sheet {
-        display: block !important;
-        font-size: 12px;
-        line-height: 1.45;
-        color: #000000;
-      }
-      .print-break { page-break-inside: avoid; }
-      .print-photo {
-        max-height: 220px;
-        width: auto;
-        border: 1px solid #666;
-        border-radius: 6px;
-        margin: 4px 6px 4px 0;
-        display: inline-block;
-      }
+    #pdf-render-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 794px;
+      background: #ffffff;
+      color: #000000;
+      padding: 28px;
+      font-size: 13px;
+      line-height: 1.45;
+      z-index: -1;
+    }
+    .pdf-photo {
+      max-height: 200px;
+      width: auto;
+      border: 1px solid #666;
+      border-radius: 6px;
+      margin: 4px 6px 4px 0;
+      display: inline-block;
     }
   </style>
 </head>
@@ -139,7 +136,6 @@
           </div>
         </div>
 
-        <!-- Bản tóm tắt lần làm gần nhất (lưu nhẹ trên thiết bị, không chứa ảnh) -->
         <div id="last-attempt-box" class="hidden rounded-xl bg-[#CBE4E2]/35 border border-[#6A9997]/50 px-3.5 py-2.5 text-xs text-[#1A1A1A] flex flex-wrap items-center justify-between gap-2">
           <span id="last-attempt-text"></span>
           <button type="button" onclick="toggleLastAttemptDetail()" class="font-bold underline text-[#4a7573] cursor-pointer">
@@ -188,7 +184,7 @@
       <div id="essay-container" class="space-y-5"></div>
     </section>
 
-    <!-- TỔNG KẾT & LƯU ĐIỂM (HIỆN SAU KHI NỘP BÀI) -->
+    <!-- TỔNG KẾT & LƯU ĐIỂM -->
     <section id="result-panel" class="hidden card-notebook rounded-2xl p-5 sm:p-6 space-y-4 border-2 border-[#4a7573]">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#6A9997]/40 pb-3">
         <div>
@@ -220,8 +216,8 @@
 
   </main>
 
-  <!-- Vùng in / lưu PDF gọn gàng cho điện thoại & máy tính -->
-  <section id="print-sheet" class="p-4"></section>
+  <!-- Vùng dựng phiếu PDF ẩn (không mở cửa sổ in) -->
+  <div id="pdf-render-stage" aria-hidden="true"></div>
 
   <!-- Modal phóng to ảnh bài làm -->
   <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
@@ -317,6 +313,14 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function sanitizeFileName(name) {
+      return String(name || 'HocSinh')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'HocSinh';
     }
 
     function updateProgress() {
@@ -486,7 +490,21 @@
       document.getElementById('last-attempt-detail').classList.toggle('hidden');
     }
 
-    function downloadResultPDF() {
+    async function downloadResultPDF() {
+      const btnPdf = document.getElementById('btn-pdf');
+      const statusEl = document.getElementById('save-status');
+
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        statusEl.className = 'text-sm font-semibold text-red-600';
+        statusEl.textContent = 'Chưa tải được thư viện xuất PDF. Kiểm tra mạng rồi thử lại.';
+        return;
+      }
+
+      btnPdf.disabled = true;
+      btnPdf.textContent = 'Đang tạo PDF...';
+      statusEl.className = 'text-sm font-semibold text-blue-700';
+      statusEl.textContent = 'Đang tạo file PDF để tải về máy...';
+
       const name = document.getElementById('student-name').value.trim() || 'Chưa nhập tên';
       const lopTruong = document.getElementById('student-class').value.trim() || '-';
       const diemTN = document.getElementById('score-mcq').textContent;
@@ -500,27 +518,72 @@
       }).join('');
 
       const essayBlocks = essayData.map(e => {
-        const imgs = (essayImages[e.id] || []).map(src => `<img src="${src}" class="print-photo" />`).join('');
+        const imgs = (essayImages[e.id] || []).map(src => `<img src="${src}" class="pdf-photo" />`).join('');
         const sc = escapeHtml(essayScoresRaw[e.id] || '0');
-        return `<div class="print-break" style="border:1px solid #999;padding:8px;margin-bottom:8px;border-radius:6px;">
+        return `<div style="border:1px solid #999;padding:8px;margin-bottom:8px;border-radius:6px;">
           <div><strong>Bài ${e.id}</strong> (${e.points}) — Điểm tự chấm: <strong>${sc}</strong></div>
           <div style="margin-top:4px;">Nháp: ${escapeHtml(essayDrafts[e.id] || '(Không nhập)')}</div>
           ${imgs ? `<div style="margin-top:4px;">${imgs}</div>` : ''}
         </div>`;
       }).join('');
 
-      document.getElementById('print-sheet').innerHTML = `
-        <h2 style="font-size:16px;font-weight:800;margin-bottom:4px;">PHIẾU KẾT QUẢ – ${EXAM_META.tenBai}</h2>
+      const stage = document.getElementById('pdf-render-stage');
+      stage.innerHTML = `
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">PHIẾU KẾT QUẢ – ${EXAM_META.tenBai}</h2>
         <p><strong>Họ tên:</strong> ${escapeHtml(name)} | <strong>Lớp - Trường:</strong> ${escapeHtml(lopTruong)} | <strong>Thời gian:</strong> ${formatTime(elapsedSeconds)}</p>
-        <p style="margin:6px 0 10px;"><strong>Điểm TN:</strong> ${diemTN}/4,0 | <strong>Điểm TL:</strong> ${diemTL}/6,0 | <strong>Tổng điểm:</strong> ${tong}/10</p>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
+        <p style="margin:6px 0 12px;"><strong>Điểm TN:</strong> ${diemTN}/4,0 | <strong>Điểm TL:</strong> ${diemTL}/6,0 | <strong>Tổng điểm:</strong> ${tong}/10</p>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead><tr><th style="border:1px solid #999;padding:4px;">Câu</th><th style="border:1px solid #999;padding:4px;">Đã chọn</th><th style="border:1px solid #999;padding:4px;">Đáp án</th><th style="border:1px solid #999;padding:4px;">Kết quả</th></tr></thead>
           <tbody>${mcqTable}</tbody>
         </table>
         <h3 style="font-size:14px;font-weight:700;margin-bottom:6px;">Phần Tự luận</h3>
         ${essayBlocks}
       `;
-      window.print();
+
+      try {
+        const canvas = await window.html2canvas(stage, {
+          scale: 1.5,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableWidth = pageWidth - margin * 2;
+        const usableHeight = pageHeight - margin * 2;
+        const imgWidth = usableWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.88);
+        let heightLeft = imgHeight;
+        let position = margin;
+
+        pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+        heightLeft -= usableHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + margin;
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+          heightLeft -= usableHeight;
+        }
+
+        const fileName = `Phieu-ket-qua-Toan9-De1-${sanitizeFileName(name)}.pdf`;
+        pdf.save(fileName);
+
+        statusEl.className = 'text-sm font-semibold text-emerald-700';
+        statusEl.textContent = `Đã tải tệp ${fileName} về máy.`;
+      } catch (err) {
+        statusEl.className = 'text-sm font-semibold text-rose-600';
+        statusEl.textContent = 'Không tạo được PDF: ' + err.message;
+      } finally {
+        stage.innerHTML = '';
+        btnPdf.disabled = false;
+        btnPdf.textContent = 'Tải kết quả (PDF)';
+      }
     }
 
     function submitExam() {
@@ -606,7 +669,7 @@
         });
         persistLastAttemptLocal(diemTL);
         statusEl.className = 'text-sm font-semibold text-emerald-700';
-        statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Anh có thể bấm "Tải kết quả (PDF)" bên cạnh để lưu bản về máy.';
+        statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Anh có thể bấm "Tải kết quả (PDF)" bên cạnh để tải file về máy.';
       } catch (err) {
         statusEl.className = 'text-sm font-semibold text-rose-600';
         statusEl.textContent = 'Lỗi khi gửi: ' + err.message;
