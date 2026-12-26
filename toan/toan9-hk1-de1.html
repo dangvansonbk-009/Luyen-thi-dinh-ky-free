@@ -52,6 +52,18 @@
     }
     .katex { font-size: 1.05em; }
     .katex-display { margin: 0.45rem 0; overflow-x: auto; overflow-y: hidden; }
+    .sym-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #6a9997;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .sym-btn:hover { background-color: #cbe4e2; }
 
     #pdf-render-stage {
       position: fixed;
@@ -85,10 +97,10 @@
           ← Trang chủ
         </a>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#1A1A1A]">
+          <h1 id="exam-heading" class="text-base sm:text-lg font-extrabold tracking-tight text-[#1A1A1A]">
             ĐỀ 1 – KIỂM TRA CUỐI HK I TOÁN 9
           </h1>
-          <p class="text-xs text-[#4a7573] font-medium">Chế độ thi thử • Trắc nghiệm (4,0đ) + Tự luận tự chấm (6,0đ)</p>
+          <p id="exam-subtitle" class="text-xs text-[#4a7573] font-medium">Chế độ thi thử • Trắc nghiệm (4,0đ) + Tự luận tự chấm (6,0đ)</p>
         </div>
       </div>
 
@@ -108,7 +120,7 @@
         <span class="font-heading font-bold text-xs sm:text-sm uppercase tracking-wide text-[#1A1A1A]">
           Thông tin học sinh
         </span>
-        <span class="font-heading font-bold text-xs sm:text-sm uppercase tracking-wide text-[#1A1A1A]">
+        <span id="exam-duration-hint" class="font-heading font-bold text-xs sm:text-sm uppercase tracking-wide text-[#1A1A1A]">
           Thời gian gợi ý: 90 phút
         </span>
       </div>
@@ -159,7 +171,7 @@
     <!-- PHẦN I: TRẮC NGHIỆM -->
     <section id="part-1" class="space-y-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
+        <h2 id="part1-heading" class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
           <span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>
           PHẦN I. TRẮC NGHIỆM KHÁCH QUAN (4,0 ĐIỂM)
         </h2>
@@ -173,12 +185,12 @@
     <!-- PHẦN II: TỰ LUẬN -->
     <section id="part-2" class="space-y-4 pt-2">
       <div>
-        <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
+        <h2 id="part2-heading" class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
           <span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>
           PHẦN II. TỰ LUẬN (6,0 ĐIỂM)
         </h2>
         <p class="text-sm text-[#4a7573] mt-1">
-          Ghi nháp bài làm hoặc <strong>chụp ảnh bài làm từ vở</strong> bên dưới mỗi bài. Sau khi bấm <strong>Nộp bài</strong>, bài làm sẽ được khóa (không sửa được nữa), ảnh chụp vẫn hiển thị để em đối chiếu với hướng dẫn giải và tự chấm điểm.
+          Ghi nháp bằng <strong>thanh ký hiệu Toán / Lí / Hóa</strong> bên dưới (có khung xem trước công thức trực tiếp) hoặc <strong>chụp ảnh bài làm từ vở</strong>. Sau khi bấm <strong>Nộp bài</strong>, bài làm sẽ được khóa để đối chiếu và tự chấm điểm.
         </p>
       </div>
       <div id="essay-container" class="space-y-5"></div>
@@ -189,15 +201,15 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#6A9997]/40 pb-3">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A]">Tổng Kết Điểm & Lưu Kết Quả</h2>
-          <p class="text-sm text-[#4a7573]">Kiểm tra lại điểm tự luận đã nhập ở từng bài phía trên (có thể gõ 0,25; 0,5; ...) rồi bấm <strong>Lưu kết quả</strong> hoặc <strong>Tải kết quả (PDF)</strong>.</p>
+          <p class="text-sm text-[#4a7573]">Kiểm tra lại điểm tự luận đã nhập (có thể gõ 0,25; 0,5; ...) rồi bấm <strong>Lưu kết quả</strong> hoặc <strong>Tải kết quả (PDF)</strong>.</p>
         </div>
         <span id="mcq-summary-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full"></span>
       </div>
 
       <div class="bg-[#FBEAB0]/40 border border-[#6A9997] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="text-sm space-y-1">
-          <div>Điểm Trắc nghiệm (thang 4,0): <strong id="score-mcq">0.00</strong></div>
-          <div>Điểm Tự luận tự chấm (tối đa 6,0): <strong id="score-essay">0.00</strong></div>
+          <div>Điểm Trắc nghiệm: <strong id="score-mcq">0.00</strong></div>
+          <div>Điểm Tự luận tự chấm: <strong id="score-essay">0.00</strong></div>
           <div class="text-base">Tổng điểm: <strong id="score-total" class="text-[#1A1A1A] text-lg">0.00</strong> / 10</div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
@@ -216,7 +228,7 @@
 
   </main>
 
-  <!-- Vùng dựng phiếu PDF ẩn (không mở cửa sổ in) -->
+  <!-- Vùng dựng phiếu PDF ẩn -->
   <div id="pdf-render-stage" aria-hidden="true"></div>
 
   <!-- Modal phóng to ảnh bài làm -->
@@ -229,19 +241,31 @@
     </div>
   </div>
 
-  <footer class="text-center text-xs text-[#4a7573] mt-10">
+  <footer id="exam-footer" class="text-center text-xs text-[#4a7573] mt-10">
     Đề kiểm tra cuối học kỳ I – Toán 9 (2026 – 2027) • Kết nối tri thức với cuộc sống
   </footer>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV2JdzjaualiUfLbN6I-x3z2GDlaT4-xqh3yWiUgQ84cC71FpKpXyWjKLUa6zOp8ZQ/exec';
+
     const EXAM_META = {
       mon: 'Toán',
       khoi: '9',
-      hocKy: 'HK1',
-      tenBai: 'Toán 9 - HK1 (Đề 1)'
+      hocKy: 'CHK1',
+      tenBai: 'Toán 9 - Cuối HK1 (Đề 1)'
     };
-    const STORAGE_KEY_LAST = 'exam_last_attempt_toan9_de1';
+
+    const EXAM_CONFIG = {
+      heading: 'ĐỀ 1 – KIỂM TRA CUỐI HK I TOÁN 9',
+      subtitle: 'Chế độ thi thử • Trắc nghiệm (4,0đ) + Tự luận tự chấm (6,0đ)',
+      durationMinutes: 90,
+      mcqPointPerQuestion: 0.25,
+      part1Title: 'PHẦN I. TRẮC NGHIỆM KHÁCH QUAN (4,0 ĐIỂM)',
+      part2Title: 'PHẦN II. TỰ LUẬN (6,0 ĐIỂM)',
+      storageKey: 'exam_last_attempt_toan9_de1_v2',
+      pdfFilePrefix: 'Phieu-ket-qua-Toan9-De1',
+      footerText: 'Đề kiểm tra cuối học kỳ I – Toán 9 (2026 – 2027) • Kết nối tri thức với cuộc sống'
+    };
 
     const mcqData = [
       { id: 1, question: 'Phương trình nào sau đây là phương trình bậc nhất hai ẩn $x$ và $y$?', options: { A: '$2x - y^2 = 4$', B: '$3x + 0y = 6$', C: '$0x + 0y = -2$', D: '$2xy - y = 5$' }, answer: 'B', explanation: 'Phương trình bậc nhất hai ẩn $x$ và $y$ có dạng $ax + by = c$ ($a \\ne 0$ hoặc $b \\ne 0$). Phương trình $3x + 0y = 6$ có $a = 3 \\ne 0, b = 0, c = 6$ thỏa mãn.' },
@@ -263,14 +287,64 @@
     ];
 
     const essayData = [
-      { id: 1, maxScore: 0.5, points: '0,5 điểm', prompt: 'Giải phương trình: $(2x - 1)(x + 3) = (2x - 1)(3x - 2)$.', rubric: 'Đưa về phương trình tích: 0,25đ • Tìm đúng hai nghiệm: 0,25đ', solution: `<p>Chuyển vế và đặt nhân tử chung, ta được:</p>$$\\begin{aligned}(2x - 1)(x + 3) - (2x - 1)(3x - 2) &= 0 \\\\(2x - 1)[(x + 3) - (3x - 2)] &= 0 \\\\(2x - 1)(-2x + 5) &= 0\\end{aligned}$$<p>Hay $2x - 1 = 0$ hoặc $-2x + 5 = 0$.</p><p>Trường hợp 1: $$\\begin{aligned} 2x - 1 &= 0 \\\\ 2x &= 1 \\\\ x &= \\dfrac{1}{2} \\end{aligned}$$</p><p>Trường hợp 2: $$\\begin{aligned} -2x + 5 &= 0 \\\\ -2x &= -5 \\\\ x &= \\dfrac{5}{2} \\end{aligned}$$</p><p class="font-semibold">Vậy phương trình có hai nghiệm là $x = \\dfrac{1}{2}$ và $x = \\dfrac{5}{2}$.</p>` },
-      { id: 2, maxScore: 0.5, points: '0,5 điểm', prompt: 'Giải bất phương trình và biểu diễn tập nghiệm trên trục số: $\\dfrac{2x - 1}{3} - \\dfrac{x + 2}{2} \\le 1$.', rubric: 'Giải ra $x \\le 14$: 0,25đ • Biểu diễn đúng trên trục số: 0,25đ', solution: `<p>Quy đồng mẫu số hai vế với mẫu chung là $6$:</p>$$\\begin{aligned}\\dfrac{2(2x - 1)}{6} - \\dfrac{3(x + 2)}{6} &\\le \\dfrac{6}{6} \\\\2(2x - 1) - 3(x + 2) &\\le 6 \\\\4x - 2 - 3x - 6 &\\le 6 \\\\x - 8 &\\le 6 \\\\x &\\le 14\\end{aligned}$$<p class="font-semibold">Vậy nghiệm của bất phương trình là $x \\le 14$.</p>` },
-      { id: 3, maxScore: 0.5, points: '0,5 điểm', prompt: '<strong>Giải bài toán bằng cách lập hệ phương trình:</strong> Một ô tô đi từ A đến B với vận tốc dự định. Nếu tăng vận tốc thêm $10\\text{ km/h}$ thì đến sớm $30$ phút; nếu giảm vận tốc đi $10\\text{ km/h}$ thì đến muộn $45$ phút. Tính vận tốc dự định và quãng đường AB.', rubric: 'Gọi ẩn, lập hệ đúng: 0,25đ • Giải và kết luận: 0,25đ', solution: `<p>Đổi $30$ phút $= 0,5$ giờ; $45$ phút $= 0,75$ giờ. Gọi vận tốc dự định là $x$ (km/h, $x > 10$) và thời gian dự định là $y$ (giờ, $y > 0,5$). Quãng đường AB là $xy$ (km).</p>$$\\begin{aligned}(x + 10)(y - 0,5) &= xy \\\\-0,5x + 10y &= 5 \\quad (1)\\end{aligned}$$<p>Từ đó lập hệ và cộng từng vế ta được $x = 50$ (km/h), $y = 3$ (giờ). Quãng đường AB dài $150\\text{ km}$.</p>` },
-      { id: 4, maxScore: 1.0, points: '1,0 điểm', prompt: '<p>a) (0,5đ) Rút gọn: $P = \\sqrt{20} - 2\\sqrt{45} + \\dfrac{1}{2}\\sqrt{80}$.</p><p class="mt-1">b) (0,5đ) Cho $Q = \\left(\\dfrac{1}{\\sqrt{x}-2} - \\dfrac{1}{\\sqrt{x}+2}\\right) : \\dfrac{4}{x-4}$ ($x \\ge 0, x \\ne 4$). Rút gọn $Q$ và tìm $x$ để $Q = \\dfrac{1}{3}$.</p>', rubric: 'Câu a: 0,5đ • Câu b: rút gọn Q = 1 (0,25đ), kết luận không có x thỏa mãn (0,25đ)', solution: `<p><strong>a)</strong> $$\\begin{aligned}P &= \\sqrt{4 \\cdot 5} - 2\\sqrt{9 \\cdot 5} + \\dfrac{1}{2}\\sqrt{16 \\cdot 5} \\\\ &= 2\\sqrt{5} - 6\\sqrt{5} + 2\\sqrt{5} = -2\\sqrt{5}\\end{aligned}$$</p><p><strong>b)</strong> $Q = 1$ với mọi $x \\ge 0, x \\ne 4$, suy ra không có giá trị nào của $x$ thỏa mãn $Q = \\dfrac{1}{3}$.</p>` },
-      { id: 5, maxScore: 0.5, points: '0,5 điểm', prompt: 'Tìm tất cả các giá trị của $x$ thỏa mãn: $\\sqrt{x^2 - 4x + 4} = 3 - x$.', rubric: 'Đưa về $|x - 2| = 3 - x$ ($x \\le 3$): 0,25đ • Kết luận $x = 2,5$: 0,25đ', solution: `<p>Ta có $|x - 2| = 3 - x$, điều kiện $x \\le 3$. Với $2 \\le x \\le 3$ thì $x - 2 = 3 - x$, hay $x = 2,5$ (thỏa mãn). Với $x < 2$ thì vô nghiệm. Vậy $x = 2,5$.</p>` },
-      { id: 6, maxScore: 1.0, points: '1,0 điểm', prompt: '<p>Người đứng trên đỉnh hải đăng cao $40\\text{ m}$ nhìn thấy thuyền cách chân hải đăng $75\\text{ m}$.</p><p class="mt-1">a) Tính góc hạ xuống chiếc thuyền (làm tròn đến độ).</p><p>b) Thuyền chạy thẳng về chân hải đăng đến khi góc hạ bằng $45^\\circ$. Hỏi thuyền đi thêm bao nhiêu mét?</p>', rubric: 'Câu a: 0,5đ • Câu b: 0,5đ', solution: `<p><strong>a)</strong> $\\tan \\widehat{ACB} = \\dfrac{40}{75} = \\dfrac{8}{15}$, suy ra $\\widehat{ACB} \\approx 28^\\circ$.</p><p><strong>b)</strong> Khi góc hạ bằng $45^\\circ$, $BD = AB = 40\\text{ m}$, nên thuyền đi thêm $CD = 75 - 40 = 35\\text{ m}$.</p>` },
-      { id: 7, maxScore: 1.5, points: '1,5 điểm', prompt: '<p>Cho $(O; R)$, điểm $A$ ngoài đường tròn với $OA = 2R$. Kẻ tiếp tuyến $AB, AC$ ($B, C$ là tiếp điểm). $H = OA \\cap BC$.</p><p class="mt-1">a) (0,5đ) Chứng minh $A, B, O, C$ cùng thuộc một đường tròn và $OA \\perp BC$ tại $H$.</p><p>b) (0,5đ) Tính $AB$ và $OH$ theo $R$.</p><p>c) (0,5đ) Kẻ đường kính $BD$. Chứng minh $CD \\parallel OA$.</p>', rubric: 'Mỗi ý a, b, c đúng: 0,5đ', solution: `<p><strong>a)</strong> $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$ nên $A, B, O, C$ thuộc đường tròn đường kính $OA$; $OA$ là trung trực của $BC$.</p><p><strong>b)</strong> $AB = R\\sqrt{3}$ và $OH = \\dfrac{R}{2}$.</p><p><strong>c)</strong> $OH$ là đường trung bình của $\\triangle BCD$, suy ra $CD \\parallel OA$.</p>` },
-      { id: 8, maxScore: 0.5, points: '0,5 điểm', prompt: 'Một chiếc mũ tai bèo có vành mũ tạo bởi hai đường tròn đồng tâm bán kính $10\\text{ cm}$ và $22\\text{ cm}$. Tính diện tích phần vành mũ ($\\pi \\approx 3,14$, làm tròn đến hàng đơn vị).', rubric: 'Công thức hình vành khuyên: 0,25đ • Tính đúng $1206\\text{ cm}^2$: 0,25đ', solution: `<p>$$\\begin{aligned}S &= \\pi(22^2 - 10^2) \\\\ &\\approx 3,14 \\cdot 384 = 1205,76 \\approx 1206\\text{ (cm}^2\\text{)}\\end{aligned}$$</p>` }
+      { id: 1, maxScore: 0.5, points: '0,5 điểm', prompt: 'Giải phương trình: $(2x - 1)(x + 3) = (2x - 1)(3x - 2)$.', rubric: 'Đưa về phương trình tích: 0,25đ • Tìm đúng hai nghiệm: 0,25đ', solution: `<p>$(2x - 1)[(x + 3) - (3x - 2)] = 0 \\Leftrightarrow (2x - 1)(-2x + 5) = 0$.</p><p class="font-semibold">Nghiệm: $x = \\dfrac{1}{2}$ và $x = \\dfrac{5}{2}$.</p>` },
+      { id: 2, maxScore: 0.5, points: '0,5 điểm', prompt: 'Giải bất phương trình và biểu diễn tập nghiệm trên trục số: $\\dfrac{2x - 1}{3} - \\dfrac{x + 2}{2} \\le 1$.', rubric: 'Giải ra $x \\le 14$: 0,25đ • Biểu diễn đúng trên trục số: 0,25đ', solution: `<p>Quy đồng mẫu chung $6$: $2(2x - 1) - 3(x + 2) \\le 6 \\Leftrightarrow x - 8 \\le 6 \\Leftrightarrow x \\le 14$.</p><p class="italic text-[#4a7573]">(Vẽ trục số, đánh dấu ngoặc vuông <code>]</code> tại $14$ quay trái, gạch phần lớn hơn $14$.)</p>` },
+      { id: 3, maxScore: 0.5, points: '0,5 điểm', prompt: '<strong>Giải bài toán bằng cách lập hệ phương trình:</strong> Một ô tô đi từ A đến B với vận tốc dự định. Nếu tăng vận tốc thêm $10\\text{ km/h}$ thì đến sớm $30$ phút; nếu giảm vận tốc đi $10\\text{ km/h}$ thì đến muộn $45$ phút. Tính vận tốc dự định và quãng đường AB.', rubric: 'Gọi ẩn, lập hệ đúng: 0,25đ • Giải và kết luận: 0,25đ', solution: `<p>Đổi $30$ phút $= 0,5$h; $45$ phút $= 0,75$h. Gọi $x$ (km/h, $x>10$) là vận tốc, $y$ (giờ, $y>0,5$) là thời gian dự định.</p><p>Hệ: $\\begin{cases} -0,5x + 10y = 5 \\\\ 0,75x - 10y = 7,5 \\end{cases} \\Leftrightarrow \\begin{cases} x = 50 \\\\ y = 3 \\end{cases}$.</p><p class="font-semibold">Vận tốc dự định $50\\text{ km/h}$, quãng đường AB dài $150\\text{ km}$.</p>` },
+      { id: 4, maxScore: 1.0, points: '1,0 điểm', prompt: '<p>a) (0,5đ) Rút gọn: $P = \\sqrt{20} - 2\\sqrt{45} + \\dfrac{1}{2}\\sqrt{80}$.</p><p class="mt-1">b) (0,5đ) Cho $Q = \\left(\\dfrac{1}{\\sqrt{x}-2} - \\dfrac{1}{\\sqrt{x}+2}\\right) : \\dfrac{4}{x-4}$ ($x \\ge 0, x \\ne 4$). Rút gọn $Q$ và tìm $x$ để $Q = \\dfrac{1}{3}$.</p>', rubric: 'Câu a: 0,5đ • Câu b: rút gọn Q = 1 (0,25đ), kết luận không có x thỏa mãn (0,25đ)', solution: `<p><strong>a)</strong> $P = 2\\sqrt{5} - 6\\sqrt{5} + 2\\sqrt{5} = -2\\sqrt{5}$.</p><p><strong>b)</strong> $Q = \\dfrac{4}{x-4} \\cdot \\dfrac{x-4}{4} = 1$. Vì $Q = 1$ nên không có $x$ thỏa mãn $Q = \\dfrac{1}{3}$.</p>` },
+      { id: 5, maxScore: 0.5, points: '0,5 điểm', prompt: 'Tìm tất cả các giá trị của $x$ thỏa mãn: $\\sqrt{x^2 - 4x + 4} = 3 - x$.', rubric: 'Đưa về $|x - 2| = 3 - x$ ($x \\le 3$): 0,25đ • Kết luận $x = 2,5$: 0,25đ', solution: `<p>$|x - 2| = 3 - x$ (ĐK: $x \\le 3$). TH1 ($2 \\le x \\le 3$): $x - 2 = 3 - x \\Leftrightarrow x = 2,5$ (TM). TH2 ($x < 2$): $2 - x = 3 - x$ (vô nghiệm).</p><p class="font-semibold">Vậy $x = 2,5$.</p>` },
+      { id: 6, maxScore: 1.0, points: '1,0 điểm', prompt: '<p>Người đứng trên đỉnh hải đăng cao $40\\text{ m}$ nhìn thấy thuyền cách chân hải đăng $75\\text{ m}$.</p><p class="mt-1">a) Tính góc hạ xuống chiếc thuyền (làm tròn đến độ).</p><p>b) Thuyền chạy thẳng về chân hải đăng đến khi góc hạ bằng $45^\\circ$. Hỏi thuyền đi thêm bao nhiêu mét?</p>', rubric: 'Câu a: 0,5đ • Câu b: 0,5đ', solution: `<p><strong>a)</strong> $\\tan \\widehat{ACB} = \\dfrac{40}{75} = \\dfrac{8}{15} \\Rightarrow \\widehat{ACB} \\approx 28^\\circ$.</p><p><strong>b)</strong> Khi góc hạ $45^\\circ$, $BD = AB = 40\\text{ m}$. Thuyền đi thêm $CD = 75 - 40 = 35\\text{ m}$.</p>` },
+      { id: 7, maxScore: 1.5, points: '1,5 điểm', prompt: '<p>Cho $(O; R)$, điểm $A$ ngoài đường tròn với $OA = 2R$. Kẻ tiếp tuyến $AB, AC$ ($B, C$ là tiếp điểm). $H = OA \\cap BC$.</p><p class="mt-1">a) (0,5đ) Chứng minh $A, B, O, C$ cùng thuộc một đường tròn và $OA \\perp BC$ tại $H$.</p><p>b) (0,5đ) Tính $AB$ và $OH$ theo $R$.</p><p>c) (0,5đ) Kẻ đường kính $BD$. Chứng minh $CD \\parallel OA$.</p>', rubric: 'Mỗi ý a, b, c đúng: 0,5đ', solution: `<p><strong>a)</strong> $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$ nên $A, B, O, C$ thuộc đường tròn đường kính $OA$. $AB=AC, OB=OC$ nên $OA$ là trung trực của $BC$.</p><p><strong>b)</strong> $AB = \\sqrt{(2R)^2 - R^2} = R\\sqrt{3}$; $OH = \\dfrac{OB^2}{OA} = \\dfrac{R}{2}$.</p><p><strong>c)</strong> $OH$ là đường trung bình của $\\triangle BCD$ nên $OH \\parallel CD \\Rightarrow CD \\parallel OA$.</p>` },
+      { id: 8, maxScore: 0.5, points: '0,5 điểm', prompt: 'Một chiếc mũ tai bèo có vành mũ tạo bởi hai đường tròn đồng tâm bán kính $10\\text{ cm}$ và $22\\text{ cm}$. Tính diện tích phần vành mũ ($\\pi \\approx 3,14$, làm tròn đến hàng đơn vị).', rubric: 'Công thức hình vành khuyên: 0,25đ • Tính đúng $1206\\text{ cm}^2$: 0,25đ', solution: `<p>$S = \\pi(22^2 - 10^2) \\approx 3,14 \\cdot 384 = 1205,76 \\approx 1206\\text{ cm}^2$.</p>` }
+    ];
+
+    const SYMBOL_GROUPS = [
+      {
+        label: 'Toán',
+        items: [
+          { text: 'x²', val: '²' },
+          { text: 'x³', val: '³' },
+          { text: 'aⁿ', val: 'ⁿ' },
+          { text: '√()', val: '$\\sqrt{}$', offset: 2 },
+          { text: '∛()', val: '$\\sqrt[3]{}$', offset: 2 },
+          { text: 'a/b', val: '$\\dfrac{a}{b}$', offset: 1 },
+          { text: '≠', val: '≠' },
+          { text: '≤', val: '≤' },
+          { text: '≥', val: '≥' },
+          { text: 'π', val: 'π' },
+          { text: '°', val: '°' },
+          { text: '△', val: '△' },
+          { text: '⊥', val: '⊥' },
+          { text: '∥', val: '∥' }
+        ]
+      },
+      {
+        label: 'Lí',
+        items: [
+          { text: 'Ω', val: 'Ω' },
+          { text: 'μ', val: 'μ' },
+          { text: 'Δ', val: 'Δ' },
+          { text: 'α', val: 'α' },
+          { text: 'β', val: 'β' },
+          { text: 'm/s', val: ' m/s' },
+          { text: 'kWh', val: ' kWh' },
+          { text: '×10ⁿ', val: '×10^' }
+        ]
+      },
+      {
+        label: 'Hóa',
+        items: [
+          { text: '₀', val: '₀' },
+          { text: '₁', val: '₁' },
+          { text: '₂', val: '₂' },
+          { text: '₃', val: '₃' },
+          { text: '₄', val: '₄' },
+          { text: '→', val: ' → ' },
+          { text: '⇌', val: ' ⇌ ' },
+          { text: 't°', val: '$\\xrightarrow{t^\\circ}$' },
+          { text: '↑', val: '↑' },
+          { text: '↓', val: '↓' }
+        ]
+      }
     ];
 
     let userAnswers = {};
@@ -299,9 +373,9 @@
       }, 1000);
     }
 
-    function renderAllMath() {
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.body, {
+    function renderMathInNode(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
           delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '$', right: '$', display: false }
@@ -309,6 +383,10 @@
           throwOnError: false
         });
       }
+    }
+
+    function renderAllMath() {
+      renderMathInNode(document.body);
     }
 
     function escapeHtml(str) {
@@ -325,13 +403,15 @@
 
     function updateProgress() {
       const answered = Object.keys(userAnswers).length;
-      const pct = Math.round((answered / mcqData.length) * 100);
+      const total = mcqData.length || 1;
+      const pct = Math.round((answered / total) * 100);
       document.getElementById('progress-label').textContent = `Đã chọn: ${answered} / ${mcqData.length} câu trắc nghiệm`;
       document.getElementById('progress-percent').textContent = `${pct}%`;
       document.getElementById('progress-bar').style.width = `${pct}%`;
     }
 
     function renderMCQs() {
+      const ptLabel = String(EXAM_CONFIG.mcqPointPerQuestion).replace('.', ',');
       document.getElementById('mcq-container').innerHTML = mcqData.map(q => {
         const picked = userAnswers[q.id];
         const btns = Object.entries(q.options).map(([key, val]) => {
@@ -344,9 +424,52 @@
           }
           return `<button type="button" ${isSubmitted ? 'disabled' : ''} onclick="chooseOption(${q.id}, '${key}')" class="flex items-start gap-2.5 text-left w-full rounded-xl px-3.5 py-2.5 text-sm ${cls} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}"><span class="shrink-0 w-6 h-6 rounded-full bg-[#CBE4E2]/70 border border-[#6A9997] flex items-center justify-center font-heading font-bold text-xs">${key}</span><span class="pt-0.5 leading-snug">${val}</span></button>`;
         }).join('');
-        return `<article class="card-notebook rounded-2xl overflow-hidden"><div class="px-4 sm:px-5 py-2.5 bg-[#CBE4E2]/40 border-b border-[#6A9997]/50 flex items-center justify-between"><span class="font-heading font-bold text-sm text-[#1A1A1A]">Câu ${q.id}</span><span class="text-xs font-bold ${isSubmitted ? (picked === q.answer ? 'text-emerald-700' : 'text-red-700') : 'text-[#4a7573]'}">${isSubmitted ? (picked === q.answer ? '✓ Đúng (+0,25đ)' : `✗ Sai (Đáp án: ${q.answer})`) : (picked ? `Đã chọn ${picked}` : 'Chưa chọn')}</span></div><div class="p-4 sm:p-5 space-y-3"><p class="text-sm sm:text-[15px] font-medium leading-relaxed">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${btns}</div>${isSubmitted ? `<div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm"><div class="font-heading font-bold text-xs uppercase text-[#4a7573] mb-1">Lời giải chi tiết</div><div>${q.explanation}</div></div>` : ''}</div></article>`;
+        return `<article class="card-notebook rounded-2xl overflow-hidden"><div class="px-4 sm:px-5 py-2.5 bg-[#CBE4E2]/40 border-b border-[#6A9997]/50 flex items-center justify-between"><span class="font-heading font-bold text-sm text-[#1A1A1A]">Câu ${q.id}</span><span class="text-xs font-bold ${isSubmitted ? (picked === q.answer ? 'text-emerald-700' : 'text-red-700') : 'text-[#4a7573]'}">${isSubmitted ? (picked === q.answer ? `✓ Đúng (+${ptLabel}đ)` : `✗ Sai (Đáp án: ${q.answer})`) : (picked ? `Đã chọn ${picked}` : 'Chưa chọn')}</span></div><div class="p-4 sm:p-5 space-y-3"><p class="text-sm sm:text-[15px] font-medium leading-relaxed">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${btns}</div>${isSubmitted ? `<div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm"><div class="font-heading font-bold text-xs uppercase text-[#4a7573] mb-1">Lời giải chi tiết</div><div>${q.explanation}</div></div>` : ''}</div></article>`;
       }).join('');
       renderAllMath();
+    }
+
+    function buildSymbolToolbar(essayId) {
+      return `<div class="space-y-1.5 bg-[#F9F8F3] border border-[#6A9997]/50 rounded-xl p-2">
+        ${SYMBOL_GROUPS.map((g, gIdx) => `
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[11px] font-bold text-[#4a7573] w-9 shrink-0">${g.label}:</span>
+            ${g.items.map((item, iIdx) => `<button type="button" class="sym-btn" onclick="insertEssaySymbolByIndex(${essayId}, ${gIdx}, ${iIdx})">${item.text}</button>`).join('')}
+          </div>
+        `).join('')}
+      </div>`;
+    }
+
+    function insertEssaySymbolByIndex(essayId, groupIdx, itemIdx) {
+      if (isSubmitted) return;
+      const item = SYMBOL_GROUPS[groupIdx]?.items[itemIdx];
+      const el = document.getElementById(`essay-input-${essayId}`);
+      if (!item || !el) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      const val = item.val;
+      el.value = el.value.slice(0, start) + val + el.value.slice(end);
+      const cursorPos = start + val.length - (item.offset || 0);
+      el.focus();
+      el.setSelectionRange(cursorPos, cursorPos);
+      onEssayInput(essayId, el.value);
+    }
+
+    function onEssayInput(essayId, value) {
+      if (!isSubmitted) essayDrafts[essayId] = value;
+      updateEssayPreview(essayId);
+    }
+
+    function updateEssayPreview(essayId) {
+      const preview = document.getElementById(`essay-preview-${essayId}`);
+      if (!preview) return;
+      const raw = essayDrafts[essayId] || '';
+      if (!raw.trim()) {
+        preview.innerHTML = '<span class="text-xs text-slate-400">Xem trước công thức sẽ hiện ở đây (có thể gõ kèm $...$ cho công thức LaTeX).</span>';
+        return;
+      }
+      preview.innerHTML = `<div class="text-[11px] font-bold text-[#4a7573] mb-0.5">Xem trước:</div><div class="whitespace-pre-wrap">${escapeHtml(raw)}</div>`;
+      renderMathInNode(preview);
     }
 
     function handleImageUpload(essayId, inputEl) {
@@ -387,8 +510,6 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    function saveDraft(essayId, value) { if (!isSubmitted) essayDrafts[essayId] = value; }
-
     function renderEssays() {
       document.getElementById('essay-container').innerHTML = essayData.map(item => `
         <article class="card-notebook rounded-2xl overflow-hidden">
@@ -398,7 +519,9 @@
           </div>
           <div class="p-4 sm:p-5 space-y-3">
             <div class="text-sm sm:text-[15px] leading-relaxed">${item.prompt}</div>
-            <textarea id="essay-input-${item.id}" rows="3" ${isSubmitted ? 'readonly' : ''} oninput="saveDraft(${item.id}, this.value)" placeholder="Ghi nháp bài làm tại đây..." class="w-full rounded-xl border border-[#6A9997]/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997] ${isSubmitted ? 'bg-slate-100 text-slate-700 cursor-not-allowed' : 'bg-[#F9F8F3]/70'}">${escapeHtml(essayDrafts[item.id] || '')}</textarea>
+            ${!isSubmitted ? buildSymbolToolbar(item.id) : ''}
+            <textarea id="essay-input-${item.id}" rows="3" ${isSubmitted ? 'readonly' : ''} oninput="onEssayInput(${item.id}, this.value)" placeholder="Ghi nháp bài làm hoặc bấm ký hiệu phía trên..." class="w-full rounded-xl border border-[#6A9997]/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997] ${isSubmitted ? 'bg-slate-100 text-slate-700 cursor-not-allowed' : 'bg-[#F9F8F3]/70'}">${escapeHtml(essayDrafts[item.id] || '')}</textarea>
+            <div id="essay-preview-${item.id}" class="rounded-xl border border-dashed border-[#6A9997]/70 bg-white px-3 py-2 text-sm text-[#1A1A1A] min-h-[38px]"></div>
             <div class="space-y-2">
               ${!isSubmitted ? `<label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#CBE4E2] hover:bg-[#b5d8d5] border border-[#6A9997] text-xs font-bold text-[#1A1A1A] cursor-pointer transition"><span>📷 Chụp ảnh / Chọn ảnh bài làm</span><input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleImageUpload(${item.id}, this)" /></label>` : `<div class="text-xs font-semibold text-[#4a7573]">🔒 Bài làm đã khóa. Bấm vào ảnh bên dưới để phóng to đối chiếu với đáp án.</div>`}
               <div id="essay-gallery-${item.id}" class="flex flex-wrap gap-2.5"></div>
@@ -406,7 +529,10 @@
             ${isSubmitted ? `<div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm space-y-2"><div class="font-heading font-bold text-xs uppercase text-[#4a7573]">Hướng dẫn giải & Biểu điểm</div><div class="space-y-1">${item.solution}</div><div class="pt-2 border-t border-[#6A9997]/30 flex flex-wrap items-center justify-between gap-2"><span class="text-xs italic text-[#4a7573]">${item.rubric}</span><div class="flex flex-col items-end gap-1"><label class="inline-flex items-center gap-2 text-xs font-bold text-[#1A1A1A]">Điểm tự chấm (0 - ${String(item.maxScore).replace('.', ',')}):<input type="text" inputmode="decimal" placeholder="0" value="${escapeHtml(essayScoresRaw[item.id] || '')}" data-max="${item.maxScore}" data-id="${item.id}" oninput="recalcScores()" class="essay-score-input w-20 border border-[#6A9997] rounded-lg px-2 py-1 bg-white text-center font-bold" /></label><span id="essay-warn-${item.id}" class="text-[11px] font-semibold text-red-600 hidden"></span></div></div></div>` : ''}
           </div>
         </article>`).join('');
-      essayData.forEach(item => updateEssayImageGallery(item.id));
+      essayData.forEach(item => {
+        updateEssayPreview(item.id);
+        updateEssayImageGallery(item.id);
+      });
       renderAllMath();
     }
 
@@ -465,7 +591,7 @@
           essayDrafts,
           essayScoresRaw
         };
-        localStorage.setItem(STORAGE_KEY_LAST, JSON.stringify(record));
+        localStorage.setItem(EXAM_CONFIG.storageKey, JSON.stringify(record));
         renderLastAttemptBanner(record);
       } catch (_) {}
     }
@@ -479,8 +605,7 @@
       txt.textContent = `Lần gần nhất (${record.savedAt}): ${record.hoTen} — Tổng ${record.totalScore.toFixed(2)}/10 (TN ${record.mcqScore.toFixed(2)} + TL ${record.essayScore.toFixed(2)}, ${record.thoiGianLam})`;
       const mcqRows = mcqData.map(q => {
         const p = record.userAnswers?.[q.id] || '-';
-        const ok = p === q.answer ? 'Đúng' : 'Sai';
-        return `C${q.id}: ${p} (${q.answer}, ${ok})`;
+        return `C${q.id}: ${p} (${q.answer}, ${p === q.answer ? 'Đúng' : 'Sai'})`;
       }).join(' • ');
       const essayRows = essayData.map(e => `Bài ${e.id}: ${escapeHtml(record.essayScoresRaw?.[e.id] || '0')}đ — ${escapeHtml((record.essayDrafts?.[e.id] || '').slice(0, 80))}`).join('<br>');
       detail.innerHTML = `<div class="font-bold">Trắc nghiệm:</div><div>${mcqRows}</div><div class="font-bold pt-1">Tự luận (nháp):</div><div>${essayRows}</div>`;
@@ -513,8 +638,7 @@
 
       const mcqTable = mcqData.map(q => {
         const p = userAnswers[q.id] || '-';
-        const isOk = p === q.answer;
-        return `<tr><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${q.id}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${p}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${q.answer}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${isOk ? 'Đúng' : 'Sai'}</td></tr>`;
+        return `<tr><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${q.id}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${p}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${q.answer}</td><td style="border:1px solid #999;padding:4px 6px;text-align:center;">${p === q.answer ? 'Đúng' : 'Sai'}</td></tr>`;
       }).join('');
 
       const essayBlocks = essayData.map(e => {
@@ -522,16 +646,16 @@
         const sc = escapeHtml(essayScoresRaw[e.id] || '0');
         return `<div style="border:1px solid #999;padding:8px;margin-bottom:8px;border-radius:6px;">
           <div><strong>Bài ${e.id}</strong> (${e.points}) — Điểm tự chấm: <strong>${sc}</strong></div>
-          <div style="margin-top:4px;">Nháp: ${escapeHtml(essayDrafts[e.id] || '(Không nhập)')}</div>
+          <div style="margin-top:4px;white-space:pre-wrap;">Nháp: ${escapeHtml(essayDrafts[e.id] || '(Không nhập)')}</div>
           ${imgs ? `<div style="margin-top:4px;">${imgs}</div>` : ''}
         </div>`;
       }).join('');
 
       const stage = document.getElementById('pdf-render-stage');
       stage.innerHTML = `
-        <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">PHIẾU KẾT QUẢ – ${EXAM_META.tenBai}</h2>
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">PHIẾU KẾT QUẢ – ${escapeHtml(EXAM_META.tenBai)}</h2>
         <p><strong>Họ tên:</strong> ${escapeHtml(name)} | <strong>Lớp - Trường:</strong> ${escapeHtml(lopTruong)} | <strong>Thời gian:</strong> ${formatTime(elapsedSeconds)}</p>
-        <p style="margin:6px 0 12px;"><strong>Điểm TN:</strong> ${diemTN}/4,0 | <strong>Điểm TL:</strong> ${diemTL}/6,0 | <strong>Tổng điểm:</strong> ${tong}/10</p>
+        <p style="margin:6px 0 12px;"><strong>Điểm TN:</strong> ${diemTN} | <strong>Điểm TL:</strong> ${diemTL} | <strong>Tổng điểm:</strong> ${tong}/10</p>
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead><tr><th style="border:1px solid #999;padding:4px;">Câu</th><th style="border:1px solid #999;padding:4px;">Đã chọn</th><th style="border:1px solid #999;padding:4px;">Đáp án</th><th style="border:1px solid #999;padding:4px;">Kết quả</th></tr></thead>
           <tbody>${mcqTable}</tbody>
@@ -539,6 +663,7 @@
         <h3 style="font-size:14px;font-weight:700;margin-bottom:6px;">Phần Tự luận</h3>
         ${essayBlocks}
       `;
+      renderMathInNode(stage);
 
       try {
         const canvas = await window.html2canvas(stage, {
@@ -571,7 +696,7 @@
           heightLeft -= usableHeight;
         }
 
-        const fileName = `Phieu-ket-qua-Toan9-De1-${sanitizeFileName(name)}.pdf`;
+        const fileName = `${EXAM_CONFIG.pdfFilePrefix}-${sanitizeFileName(name)}.pdf`;
         pdf.save(fileName);
 
         statusEl.className = 'text-sm font-semibold text-emerald-700';
@@ -609,7 +734,7 @@
 
       mcqCorrectCount = 0;
       mcqData.forEach(q => { if (userAnswers[q.id] === q.answer) mcqCorrectCount++; });
-      mcqScoreScaled = mcqCorrectCount * 0.25;
+      mcqScoreScaled = mcqCorrectCount * EXAM_CONFIG.mcqPointPerQuestion;
 
       document.getElementById('mcq-summary-badge').textContent = `Trắc nghiệm đúng: ${mcqCorrectCount}/${mcqData.length}`;
       document.getElementById('result-panel').classList.remove('hidden');
@@ -669,7 +794,7 @@
         });
         persistLastAttemptLocal(diemTL);
         statusEl.className = 'text-sm font-semibold text-emerald-700';
-        statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Anh có thể bấm "Tải kết quả (PDF)" bên cạnh để tải file về máy.';
+        statusEl.textContent = 'Đã lưu kết quả lên Google Sheets! Có thể bấm "Tải kết quả (PDF)" bên cạnh để tải file về máy.';
       } catch (err) {
         statusEl.className = 'text-sm font-semibold text-rose-600';
         statusEl.textContent = 'Lỗi khi gửi: ' + err.message;
@@ -677,10 +802,17 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('exam-heading').textContent = EXAM_CONFIG.heading;
+      document.getElementById('exam-subtitle').textContent = EXAM_CONFIG.subtitle;
+      document.getElementById('exam-duration-hint').textContent = `Thời gian gợi ý: ${EXAM_CONFIG.durationMinutes} phút`;
+      document.getElementById('part1-heading').innerHTML = `<span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>${EXAM_CONFIG.part1Title}`;
+      document.getElementById('part2-heading').innerHTML = `<span class="w-2 h-6 rounded-full bg-[#6A9997] inline-block"></span>${EXAM_CONFIG.part2Title}`;
+      document.getElementById('exam-footer').textContent = EXAM_CONFIG.footerText;
+
       document.getElementById('student-name').value = localStorage.getItem('student_name') || '';
       document.getElementById('student-class').value = localStorage.getItem('student_class') || '';
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_LAST) || 'null');
+        const saved = JSON.parse(localStorage.getItem(EXAM_CONFIG.storageKey) || 'null');
         if (saved) renderLastAttemptBanner(saved);
       } catch (_) {}
       updateProgress();
@@ -692,3 +824,4 @@
   </script>
 </body>
 </html>
+```[cite: 130, 131]
