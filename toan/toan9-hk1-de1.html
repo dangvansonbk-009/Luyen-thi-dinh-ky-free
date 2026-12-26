@@ -49,6 +49,7 @@
       transform: translateY(-1px);
     }
     .katex { font-size: 1.05em; }
+    .katex-display { margin: 0.45rem 0; overflow-x: auto; overflow-y: hidden; }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-16">
@@ -96,8 +97,8 @@
               class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/60 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#4a7573] mb-1">Lớp (không bắt buộc)</label>
-            <input id="student-class" type="text" placeholder="Ví dụ: 9A"
+            <label class="block text-xs font-bold text-[#4a7573] mb-1">Lớp - Trường (không bắt buộc)</label>
+            <input id="student-class" type="text" placeholder="Ví dụ: 9A - TH&THCS Nghĩa Tá"
               class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/60 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]" />
           </div>
           <div class="flex items-end gap-2">
@@ -138,7 +139,7 @@
       <div id="mcq-container" class="space-y-4"></div>
     </section>
 
-    <!-- PHẦN II: TỰ LUẬN (LUÔN HIỆN ĐỂ LÀM NHÁP, Ô TỰ CHẤM & LỜI GIẢI HIỆN KHI NỘP BÀI) -->
+    <!-- PHẦN II: TỰ LUẬN -->
     <section id="part-2" class="space-y-4 pt-2">
       <div>
         <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A] flex items-center gap-2">
@@ -146,7 +147,7 @@
           PHẦN II. TỰ LUẬN (6,0 ĐIỂM)
         </h2>
         <p class="text-sm text-[#4a7573] mt-1">
-          Ghi nháp bài làm ở ô bên dưới mỗi bài. Sau khi bấm <strong>Nộp bài</strong>, hướng dẫn giải sẽ mở ra để em tự chấm điểm và lưu kết quả.
+          Ghi nháp bài làm hoặc <strong>chụp ảnh bài làm từ vở</strong> bên dưới mỗi bài. Sau khi bấm <strong>Nộp bài</strong>, bài làm sẽ được khóa (không sửa được nữa), ảnh chụp vẫn hiển thị để em đối chiếu với hướng dẫn giải và tự chấm điểm.
         </p>
       </div>
       <div id="essay-container" class="space-y-5"></div>
@@ -157,7 +158,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#6A9997]/40 pb-3">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1A1A]">Tổng Kết Điểm & Lưu Kết Quả</h2>
-          <p class="text-sm text-[#4a7573]">Kiểm tra lại điểm tự luận đã nhập ở từng bài phía trên rồi bấm <strong>Lưu kết quả</strong>.</p>
+          <p class="text-sm text-[#4a7573]">Kiểm tra lại điểm tự luận đã nhập ở từng bài phía trên (có thể gõ 0,25; 0,5; ...) rồi bấm <strong>Lưu kết quả</strong>.</p>
         </div>
         <span id="mcq-summary-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full"></span>
       </div>
@@ -177,6 +178,16 @@
     </section>
 
   </main>
+
+  <!-- Modal phóng to ảnh bài làm -->
+  <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="max-w-4xl w-full max-h-[92vh] flex flex-col items-end gap-2">
+      <button type="button" onclick="closeImageModal()" class="px-3 py-1 rounded-lg bg-white text-slate-900 text-xs font-bold cursor-pointer">
+        Đóng ✕
+      </button>
+      <img id="modal-preview-img" src="" alt="Ảnh bài làm phóng to" class="max-h-[85vh] w-auto mx-auto rounded-xl bg-white shadow-2xl object-contain" />
+    </div>
+  </div>
 
   <footer class="text-center text-xs text-[#4a7573] mt-10">
     Đề kiểm tra cuối học kỳ I – Toán 9 (2026 – 2027) • Kết nối tri thức với cuộc sống
@@ -205,7 +216,7 @@
         question: 'Hệ phương trình $\\begin{cases} 2x - y = 5 \\\\ x + 2y = 0 \\end{cases}$ có nghiệm là:',
         options: { A: '$(2; -1)$', B: '$(1; -3)$', C: '$(2; 1)$', D: '$(3; 1)$' },
         answer: 'A',
-        explanation: 'Từ phương trình hai có $x = -2y$. Thế vào phương trình một: $2(-2y) - y = 5 \\Leftrightarrow y = -1$, suy ra $x = 2$. Nghiệm là $(2; -1)$.'
+        explanation: 'Từ phương trình thứ hai có $x = -2y$. Thế vào phương trình thứ nhất ta được: $$\\begin{aligned} 2(-2y) - y &= 5 \\\\ -5y &= 5 \\\\ y &= -1 \\end{aligned}$$ Suy ra $x = -2(-1) = 2$. Nghiệm của hệ là $(2; -1)$.'
       },
       {
         id: 3,
@@ -247,14 +258,14 @@
         question: 'Điều kiện xác định của biểu thức $\\sqrt{2x - 6}$ là:',
         options: { A: '$x > 3$', B: '$x \\ge 3$', C: '$x \\le 3$', D: '$x \\ge -3$' },
         answer: 'B',
-        explanation: 'Xác định khi $2x - 6 \\ge 0 \\Leftrightarrow x \\ge 3$.'
+        explanation: 'Biểu thức xác định khi: $$\\begin{aligned} 2x - 6 &\\ge 0 \\\\ 2x &\\ge 6 \\\\ x &\\ge 3 \\end{aligned}$$'
       },
       {
         id: 9,
         question: 'Rút gọn biểu thức $\\sqrt{(2 - \\sqrt{5})^2}$ ta được:',
         options: { A: '$2 - \\sqrt{5}$', B: '$\\sqrt{5} - 2$', C: '$2 + \\sqrt{5}$', D: '$-2 - \\sqrt{5}$' },
         answer: 'B',
-        explanation: '$\\sqrt{(2 - \\sqrt{5})^2} = |2 - \\sqrt{5}| = \\sqrt{5} - 2$ vì $2 < \\sqrt{5}$.'
+        explanation: '$\\sqrt{(2 - \\sqrt{5})^2} = |2 - \\sqrt{5}| = \\sqrt{5} - 2$ vì $2 = \\sqrt{4} < \\sqrt{5}$.'
       },
       {
         id: 10,
@@ -268,7 +279,7 @@
         question: 'Giá trị của biểu thức $\\dfrac{6}{\\sqrt{3} - 1}$ sau khi trục căn thức ở mẫu là:',
         options: { A: '$3(\\sqrt{3} + 1)$', B: '$3(\\sqrt{3} - 1)$', C: '$\\sqrt{3} + 1$', D: '$6(\\sqrt{3} + 1)$' },
         answer: 'A',
-        explanation: '$\\dfrac{6(\\sqrt{3} + 1)}{3 - 1} = 3(\\sqrt{3} + 1)$.'
+        explanation: '$\\dfrac{6(\\sqrt{3} + 1)}{(\\sqrt{3} - 1)(\\sqrt{3} + 1)} = \\dfrac{6(\\sqrt{3} + 1)}{3 - 1} = 3(\\sqrt{3} + 1)$.'
       },
       {
         id: 12,
@@ -296,7 +307,7 @@
         question: 'Cho đường tròn $(O)$ và hai điểm $M, N$ thuộc đường tròn sao cho số đo cung lớn $MN$ bằng $250^\\circ$. Góc ở tâm $\\widehat{MON}$ có số đo là:',
         options: { A: '$250^\\circ$', B: '$125^\\circ$', C: '$110^\\circ$', D: '$55^\\circ$' },
         answer: 'C',
-        explanation: 'Số đo cung nhỏ $MN$ là $360^\\circ - 250^\\circ = 110^\\circ$, nên $\\widehat{MON} = 110^\\circ$.'
+        explanation: 'Số đo cung nhỏ $MN$ là $360^\\circ - 250^\\circ = 110^\\circ$, suy ra $\\widehat{MON} = 110^\\circ$.'
       },
       {
         id: 16,
@@ -312,62 +323,152 @@
         id: 1, maxScore: 0.5, points: '0,5 điểm',
         prompt: 'Giải phương trình: $(2x - 1)(x + 3) = (2x - 1)(3x - 2)$.',
         rubric: 'Đưa về phương trình tích: 0,25đ • Tìm đúng hai nghiệm: 0,25đ',
-        solution: `<p>$(2x - 1)[(x + 3) - (3x - 2)] = 0 \\Leftrightarrow (2x - 1)(-2x + 5) = 0$.</p>
-          <p class="font-semibold">Nghiệm: $x = \\dfrac{1}{2}$ và $x = \\dfrac{5}{2}$.</p>`
+        solution: `
+          <p>Chuyển vế và đặt nhân tử chung, ta được:</p>
+          $$\\begin{aligned}
+          (2x - 1)(x + 3) - (2x - 1)(3x - 2) &= 0 \\\\
+          (2x - 1)[(x + 3) - (3x - 2)] &= 0 \\\\
+          (2x - 1)(-2x + 5) &= 0
+          \\end{aligned}$$
+          <p>Hay $2x - 1 = 0$ hoặc $-2x + 5 = 0$.</p>
+          <p>Trường hợp 1: $$\\begin{aligned} 2x - 1 &= 0 \\\\ 2x &= 1 \\\\ x &= \\dfrac{1}{2} \\end{aligned}$$</p>
+          <p>Trường hợp 2: $$\\begin{aligned} -2x + 5 &= 0 \\\\ -2x &= -5 \\\\ x &= \\dfrac{5}{2} \\end{aligned}$$</p>
+          <p class="font-semibold">Vậy phương trình có hai nghiệm là $x = \\dfrac{1}{2}$ và $x = \\dfrac{5}{2}$.</p>`
       },
       {
         id: 2, maxScore: 0.5, points: '0,5 điểm',
         prompt: 'Giải bất phương trình và biểu diễn tập nghiệm trên trục số: $\\dfrac{2x - 1}{3} - \\dfrac{x + 2}{2} \\le 1$.',
         rubric: 'Giải ra $x \\le 14$: 0,25đ • Biểu diễn đúng trên trục số: 0,25đ',
-        solution: `<p>Quy đồng mẫu chung $6$: $2(2x - 1) - 3(x + 2) \\le 6 \\Leftrightarrow x - 8 \\le 6 \\Leftrightarrow x \\le 14$.</p>
-          <p class="italic text-[#4a7573]">(Vẽ trục số, đánh dấu ngoặc vuông <code>]</code> tại $14$ quay trái, gạch phần lớn hơn $14$.)</p>`
+        solution: `
+          <p>Quy đồng mẫu số hai vế với mẫu chung là $6$:</p>
+          $$\\begin{aligned}
+          \\dfrac{2(2x - 1)}{6} - \\dfrac{3(x + 2)}{6} &\\le \\dfrac{6}{6} \\\\
+          2(2x - 1) - 3(x + 2) &\\le 6 \\\\
+          4x - 2 - 3x - 6 &\\le 6 \\\\
+          x - 8 &\\le 6 \\\\
+          x &\\le 14
+          \\end{aligned}$$
+          <p class="font-semibold">Vậy nghiệm của bất phương trình là $x \\le 14$.</p>
+          <p class="italic text-[#4a7573]">(Vẽ trục số, đánh dấu ngoặc vuông <code>]</code> tại $14$ quay trái, gạch bỏ phần lớn hơn $14$.)</p>`
       },
       {
         id: 3, maxScore: 0.5, points: '0,5 điểm',
         prompt: '<strong>Giải bài toán bằng cách lập hệ phương trình:</strong> Một ô tô đi từ A đến B với vận tốc dự định. Nếu tăng vận tốc thêm $10\\text{ km/h}$ thì đến sớm $30$ phút; nếu giảm vận tốc đi $10\\text{ km/h}$ thì đến muộn $45$ phút. Tính vận tốc dự định và quãng đường AB.',
         rubric: 'Gọi ẩn, lập hệ đúng: 0,25đ • Giải và kết luận: 0,25đ',
-        solution: `<p>Đổi $30$ phút $= 0,5$h; $45$ phút $= 0,75$h. Gọi $x$ (km/h, $x>10$) là vận tốc, $y$ (giờ, $y>0,5$) là thời gian dự định.</p>
-          <p>Hệ: $\\begin{cases} -0,5x + 10y = 5 \\\\ 0,75x - 10y = 7,5 \\end{cases} \\Leftrightarrow \\begin{cases} x = 50 \\\\ y = 3 \\end{cases}$.</p>
-          <p class="font-semibold">Vận tốc dự định $50\\text{ km/h}$, quãng đường AB dài $150\\text{ km}$.</p>`
+        solution: `
+          <p>Đổi $30$ phút $= 0,5$ giờ; $45$ phút $= 0,75$ giờ.</p>
+          <p>Gọi vận tốc dự định là $x$ (km/h, $x > 10$) và thời gian dự định là $y$ (giờ, $y > 0,5$). Quãng đường AB là $xy$ (km).</p>
+          <p>Ta có các phương trình:</p>
+          $$\\begin{aligned}
+          (x + 10)(y - 0,5) &= xy \\\\
+          -0,5x + 10y &= 5 \\quad (1)
+          \\end{aligned}$$
+          $$\\begin{aligned}
+          (x - 10)(y + 0,75) &= xy \\\\
+          0,75x - 10y &= 7,5 \\quad (2)
+          \\end{aligned}$$
+          <p>Từ (1) và (2) ta có hệ phương trình: $$\\begin{cases} -0,5x + 10y = 5 \\\\ 0,75x - 10y = 7,5 \\end{cases}$$</p>
+          <p>Cộng từng vế hai phương trình của hệ:</p>
+          $$\\begin{aligned}
+          0,25x &= 12,5 \\\\
+          x &= 50 \\text{ (thỏa mãn)}
+          \\end{aligned}$$
+          <p>Thay $x = 50$ vào (1):</p>
+          $$\\begin{aligned}
+          -0,5 \\cdot 50 + 10y &= 5 \\\\
+          10y &= 30 \\\\
+          y &= 3 \\text{ (thỏa mãn)}
+          \\end{aligned}$$
+          <p class="font-semibold">Vậy vận tốc dự định là $50\\text{ km/h}$ và quãng đường AB dài $50 \\cdot 3 = 150\\text{ km}$.</p>`
       },
       {
         id: 4, maxScore: 1.0, points: '1,0 điểm',
         prompt: '<p>a) (0,5đ) Rút gọn: $P = \\sqrt{20} - 2\\sqrt{45} + \\dfrac{1}{2}\\sqrt{80}$.</p><p class="mt-1">b) (0,5đ) Cho $Q = \\left(\\dfrac{1}{\\sqrt{x}-2} - \\dfrac{1}{\\sqrt{x}+2}\\right) : \\dfrac{4}{x-4}$ ($x \\ge 0, x \\ne 4$). Rút gọn $Q$ và tìm $x$ để $Q = \\dfrac{1}{3}$.</p>',
         rubric: 'Câu a: 0,5đ • Câu b: rút gọn Q = 1 (0,25đ), kết luận không có x thỏa mãn (0,25đ)',
-        solution: `<p><strong>a)</strong> $P = 2\\sqrt{5} - 6\\sqrt{5} + 2\\sqrt{5} = -2\\sqrt{5}$.</p>
-          <p><strong>b)</strong> $Q = \\dfrac{4}{x-4} \\cdot \\dfrac{x-4}{4} = 1$. Vì $Q = 1$ nên không có $x$ thỏa mãn $Q = \\dfrac{1}{3}$.</p>`
+        solution: `
+          <p><strong>a)</strong></p>
+          $$\\begin{aligned}
+          P &= \\sqrt{4 \\cdot 5} - 2\\sqrt{9 \\cdot 5} + \\dfrac{1}{2}\\sqrt{16 \\cdot 5} \\\\
+            &= 2\\sqrt{5} - 6\\sqrt{5} + 2\\sqrt{5} \\\\
+            &= -2\\sqrt{5}
+          \\end{aligned}$$
+          <p><strong>b)</strong> Với $x \\ge 0, x \\ne 4$:</p>
+          $$\\begin{aligned}
+          Q &= \\dfrac{(\\sqrt{x} + 2) - (\\sqrt{x} - 2)}{(\\sqrt{x} - 2)(\\sqrt{x} + 2)} \\cdot \\dfrac{x - 4}{4} \\\\
+            &= \\dfrac{4}{x - 4} \\cdot \\dfrac{x - 4}{4} \\\\
+            &= 1
+          \\end{aligned}$$
+          <p class="font-semibold">Vì $Q = 1$ với mọi $x \\ge 0, x \\ne 4$ nên không có giá trị nào của $x$ thỏa mãn $Q = \\dfrac{1}{3}$.</p>`
       },
       {
         id: 5, maxScore: 0.5, points: '0,5 điểm',
         prompt: 'Tìm tất cả các giá trị của $x$ thỏa mãn: $\\sqrt{x^2 - 4x + 4} = 3 - x$.',
         rubric: 'Đưa về $|x - 2| = 3 - x$ ($x \\le 3$): 0,25đ • Kết luận $x = 2,5$: 0,25đ',
-        solution: `<p>$|x - 2| = 3 - x$ (ĐK: $x \\le 3$). TH1 ($2 \\le x \\le 3$): $x - 2 = 3 - x \\Leftrightarrow x = 2,5$ (TM). TH2 ($x < 2$): $2 - x = 3 - x$ (vô nghiệm).</p>
+        solution: `
+          <p>Ta có:</p>
+          $$\\begin{aligned}
+          \\sqrt{x^2 - 4x + 4} &= 3 - x \\\\
+          \\sqrt{(x - 2)^2} &= 3 - x \\\\
+          |x - 2| &= 3 - x
+          \\end{aligned}$$
+          <p>Điều kiện để vế phải không âm: $3 - x \\ge 0$, hay $x \\le 3$.</p>
+          <p><strong>Trường hợp 1:</strong> Với $2 \\le x \\le 3$, ta có $|x - 2| = x - 2$. Khi đó:</p>
+          $$\\begin{aligned}
+          x - 2 &= 3 - x \\\\
+          2x &= 5 \\\\
+          x &= 2,5 \\text{ (thỏa mãn)}
+          \\end{aligned}$$
+          <p><strong>Trường hợp 2:</strong> Với $x < 2$, ta có $|x - 2| = 2 - x$. Khi đó:</p>
+          $$\\begin{aligned}
+          2 - x &= 3 - x \\\\
+          -1 &= 0 \\text{ (vô nghiệm)}
+          \\end{aligned}$$
           <p class="font-semibold">Vậy $x = 2,5$.</p>`
       },
       {
         id: 6, maxScore: 1.0, points: '1,0 điểm',
         prompt: '<p>Người đứng trên đỉnh hải đăng cao $40\\text{ m}$ nhìn thấy thuyền cách chân hải đăng $75\\text{ m}$.</p><p class="mt-1">a) Tính góc hạ xuống chiếc thuyền (làm tròn đến độ).</p><p>b) Thuyền chạy thẳng về chân hải đăng đến khi góc hạ bằng $45^\\circ$. Hỏi thuyền đi thêm bao nhiêu mét?</p>',
         rubric: 'Câu a: 0,5đ • Câu b: 0,5đ',
-        solution: `<p><strong>a)</strong> $\\tan \\widehat{ACB} = \\dfrac{40}{75} = \\dfrac{8}{15} \\Rightarrow \\widehat{ACB} \\approx 28^\\circ$.</p>
-          <p><strong>b)</strong> Khi góc hạ $45^\\circ$, $BD = AB = 40\\text{ m}$. Thuyền đi thêm $CD = 75 - 40 = 35\\text{ m}$.</p>`
+        solution: `
+          <p><strong>a)</strong> Xét $\\triangle ABC$ vuông tại $B$ ($AB = 40\\text{ m}, BC = 75\\text{ m}$). Ta có $\\tan \\widehat{ACB} = \\dfrac{40}{75} = \\dfrac{8}{15}$.</p>
+          <p>Dùng máy tính cầm tay, suy ra $\\widehat{ACB} \\approx 28^\\circ$. Vậy góc hạ khoảng $28^\\circ$.</p>
+          <p><strong>b)</strong> Khi góc hạ bằng $45^\\circ$, $\\triangle ABD$ vuông cân tại $B$, suy ra $BD = AB = 40\\text{ m}$.</p>
+          <p class="font-semibold">Quãng đường thuyền đi thêm là $CD = BC - BD = 75 - 40 = 35\\text{ m}$.</p>`
       },
       {
         id: 7, maxScore: 1.5, points: '1,5 điểm',
         prompt: '<p>Cho $(O; R)$, điểm $A$ ngoài đường tròn với $OA = 2R$. Kẻ tiếp tuyến $AB, AC$ ($B, C$ là tiếp điểm). $H = OA \\cap BC$.</p><p class="mt-1">a) (0,5đ) Chứng minh $A, B, O, C$ cùng thuộc một đường tròn và $OA \\perp BC$ tại $H$.</p><p>b) (0,5đ) Tính $AB$ và $OH$ theo $R$.</p><p>c) (0,5đ) Kẻ đường kính $BD$. Chứng minh $CD \\parallel OA$.</p>',
         rubric: 'Mỗi ý a, b, c đúng: 0,5đ',
-        solution: `<p><strong>a)</strong> $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$ nên $A, B, O, C$ thuộc đường tròn đường kính $OA$. $AB=AC, OB=OC$ nên $OA$ là trung trực của $BC$.</p>
-          <p><strong>b)</strong> $AB = \\sqrt{(2R)^2 - R^2} = R\\sqrt{3}$; $OH = \\dfrac{OB^2}{OA} = \\dfrac{R}{2}$.</p>
-          <p><strong>c)</strong> $OH$ là đường trung bình của $\\triangle BCD$ nên $OH \\parallel CD \\Rightarrow CD \\parallel OA$.</p>`
+        solution: `
+          <p><strong>a)</strong> Vì $AB, AC$ là tiếp tuyến của $(O)$ nên $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$. Do đó bốn điểm $A, B, O, C$ cùng thuộc đường tròn đường kính $OA$.</p>
+          <p>Ta có $AB = AC$ và $OB = OC = R$ nên $OA$ là đường trung trực của $BC$, suy ra $OA \\perp BC$ tại trung điểm $H$ của $BC$.</p>
+          <p><strong>b)</strong> Trong $\\triangle ABO$ vuông tại $B$:</p>
+          $$\\begin{aligned}
+          AB &= \\sqrt{OA^2 - OB^2} \\\\
+             &= \\sqrt{(2R)^2 - R^2} \\\\
+             &= R\\sqrt{3}
+          \\end{aligned}$$
+          <p>Áp dụng hệ thức lượng trong $\\triangle ABO$ vuông tại $B$ với đường cao $BH$, ta có $OB^2 = OH \\cdot OA$, suy ra $OH = \\dfrac{OB^2}{OA} = \\dfrac{R^2}{2R} = \\dfrac{R}{2}$.</p>
+          <p><strong>c)</strong> Trong $\\triangle BCD$, $O$ là trung điểm của $BD$ và $H$ là trung điểm của $BC$, suy ra $OH$ là đường trung bình của $\\triangle BCD$. Do đó $OH \\parallel CD$, hay $CD \\parallel OA$.</p>`
       },
       {
         id: 8, maxScore: 0.5, points: '0,5 điểm',
         prompt: 'Một chiếc mũ tai bèo có vành mũ tạo bởi hai đường tròn đồng tâm bán kính $10\\text{ cm}$ và $22\\text{ cm}$. Tính diện tích phần vành mũ ($\\pi \\approx 3,14$, làm tròn đến hàng đơn vị).',
         rubric: 'Công thức hình vành khuyên: 0,25đ • Tính đúng $1206\\text{ cm}^2$: 0,25đ',
-        solution: `<p>$S = \\pi(22^2 - 10^2) \\approx 3,14 \\cdot 384 = 1205,76 \\approx 1206\\text{ cm}^2$.</p>`
+        solution: `
+          <p>Diện tích phần vành mũ (hình vành khuyên) là:</p>
+          $$\\begin{aligned}
+          S &= \\pi(22^2 - 10^2) \\\\
+            &\\approx 3,14 \\cdot (484 - 100) \\\\
+            &= 3,14 \\cdot 384 \\\\
+            &= 1205,76 \\approx 1206\\text{ (cm}^2\\text{)}
+          \\end{aligned}$$`
       }
     ];
 
     let userAnswers = {};
+    let essayDrafts = {};   // Lưu chữ nháp để không mất khi re-render lúc nộp bài
+    let essayImages = {};   // { essayId: [dataURL, ...] }
     let isSubmitted = false;
     let elapsedSeconds = 0;
     let timerId = null;
@@ -457,6 +558,72 @@
       renderAllMath();
     }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function handleImageUpload(essayId, inputEl) {
+      if (isSubmitted || !inputEl.files || !inputEl.files.length) return;
+      if (!essayImages[essayId]) essayImages[essayId] = [];
+      Array.from(inputEl.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          essayImages[essayId].push(e.target.result);
+          updateEssayImageGallery(essayId);
+        };
+        reader.readAsDataURL(file);
+      });
+      inputEl.value = '';
+    }
+
+    function removeEssayImage(essayId, idx) {
+      if (isSubmitted) return;
+      if (!essayImages[essayId]) return;
+      essayImages[essayId].splice(idx, 1);
+      updateEssayImageGallery(essayId);
+    }
+
+    function updateEssayImageGallery(essayId) {
+      const box = document.getElementById(`essay-gallery-${essayId}`);
+      if (!box) return;
+      const imgs = essayImages[essayId] || [];
+      if (!imgs.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = imgs.map((src, idx) => `
+        <div class="relative group border border-[#6A9997] rounded-xl overflow-hidden bg-white shadow-sm">
+          <img src="${src}" alt="Ảnh bài ${essayId} - ${idx + 1}" onclick="openImageModal('${src}')"
+            class="h-32 w-auto max-w-full object-cover cursor-zoom-in" />
+          ${!isSubmitted ? `
+            <button type="button" onclick="removeEssayImage(${essayId}, ${idx})"
+              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">
+              ✕
+            </button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openImageModal(src) {
+      document.getElementById('modal-preview-img').src = src;
+      const modal = document.getElementById('image-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('image-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveDraft(essayId, value) {
+      if (!isSubmitted) essayDrafts[essayId] = value;
+    }
+
     function renderEssays() {
       document.getElementById('essay-container').innerHTML = essayData.map(item => `
         <article class="card-notebook rounded-2xl overflow-hidden">
@@ -466,23 +633,46 @@
           </div>
           <div class="p-4 sm:p-5 space-y-3">
             <div class="text-sm sm:text-[15px] leading-relaxed">${item.prompt}</div>
-            <textarea id="essay-input-${item.id}" rows="3" placeholder="Ghi nháp bài làm tại đây..."
-              class="w-full rounded-xl border border-[#6A9997]/70 bg-[#F9F8F3]/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997]"></textarea>
+
+            <!-- Ô nháp văn bản (bị khóa sau khi nộp bài) -->
+            <textarea id="essay-input-${item.id}" rows="3"
+              ${isSubmitted ? 'readonly' : ''}
+              oninput="saveDraft(${item.id}, this.value)"
+              placeholder="Ghi nháp bài làm tại đây..."
+              class="w-full rounded-xl border border-[#6A9997]/70 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A9997] ${isSubmitted ? 'bg-slate-100 text-slate-700 cursor-not-allowed' : 'bg-[#F9F8F3]/70'}">${escapeHtml(essayDrafts[item.id] || '')}</textarea>
+
+            <!-- Nút chụp ảnh / chọn ảnh bài làm (chỉ hiện khi đang làm bài) -->
+            <div class="space-y-2">
+              ${!isSubmitted ? `
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#CBE4E2] hover:bg-[#b5d8d5] border border-[#6A9997] text-xs font-bold text-[#1A1A1A] cursor-pointer transition">
+                  <span>📷 Chụp ảnh / Chọn ảnh bài làm</span>
+                  <input type="file" accept="image/*" capture="environment" multiple class="hidden"
+                    onchange="handleImageUpload(${item.id}, this)" />
+                </label>
+              ` : `<div class="text-xs font-semibold text-[#4a7573]">🔒 Bài làm đã khóa. Bấm vào ảnh bên dưới để phóng to đối chiếu với đáp án.</div>`}
+              <div id="essay-gallery-${item.id}" class="flex flex-wrap gap-2.5"></div>
+            </div>
+
             ${isSubmitted ? `
               <div class="rounded-xl border border-[#6A9997] bg-[#FBEAB0]/30 p-3.5 text-sm space-y-2">
                 <div class="font-heading font-bold text-xs uppercase text-[#4a7573]">Hướng dẫn giải & Biểu điểm</div>
                 <div class="space-y-1">${item.solution}</div>
                 <div class="pt-2 border-t border-[#6A9997]/30 flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs italic text-[#4a7573]">${item.rubric}</span>
-                  <label class="inline-flex items-center gap-2 text-xs font-bold text-[#1A1A1A]">
-                    Điểm tự chấm (0 - ${item.maxScore}):
-                    <input type="number" step="0.25" min="0" max="${item.maxScore}" value="0" data-max="${item.maxScore}"
-                      oninput="recalcScores()" class="essay-score-input w-20 border border-[#6A9997] rounded-lg px-2 py-1 bg-white">
-                  </label>
+                  <div class="flex flex-col items-end gap-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-[#1A1A1A]">
+                      Điểm tự chấm (0 - ${String(item.maxScore).replace('.', ',')}):
+                      <input type="text" inputmode="decimal" placeholder="0" data-max="${item.maxScore}" data-id="${item.id}"
+                        oninput="recalcScores()" class="essay-score-input w-20 border border-[#6A9997] rounded-lg px-2 py-1 bg-white text-center font-bold" />
+                    </label>
+                    <span id="essay-warn-${item.id}" class="text-[11px] font-semibold text-red-600 hidden"></span>
+                  </div>
                 </div>
               </div>` : ''}
           </div>
         </article>`).join('');
+
+      essayData.forEach(item => updateEssayImageGallery(item.id));
       renderAllMath();
     }
 
@@ -493,15 +683,32 @@
       renderMCQs();
     }
 
+    function parseScoreInput(raw) {
+      const normalized = String(raw || '').trim().replace(',', '.');
+      if (normalized === '' || normalized === '.') return { valid: true, value: 0 };
+      const num = Number(normalized);
+      if (Number.isNaN(num)) return { valid: false, value: 0 };
+      return { valid: true, value: num };
+    }
+
     function recalcScores() {
       let essaySum = 0;
       document.querySelectorAll('.essay-score-input').forEach(inp => {
         const max = Number(inp.dataset.max);
-        let val = Number(inp.value || 0);
-        if (val < 0) val = 0;
-        if (val > max) val = max;
-        inp.value = val;
-        essaySum += val;
+        const id = inp.dataset.id;
+        const warnEl = document.getElementById(`essay-warn-${id}`);
+        const { valid, value } = parseScoreInput(inp.value);
+
+        if (!valid || value < 0) {
+          warnEl.textContent = 'Nhập số hợp lệ (ví dụ: 0,25 hoặc 0,5)';
+          warnEl.classList.remove('hidden');
+        } else if (value > max) {
+          warnEl.textContent = `Tối đa ${String(max).replace('.', ',')} điểm`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+          essaySum += value;
+        }
       });
       document.getElementById('score-mcq').textContent = mcqScoreScaled.toFixed(2);
       document.getElementById('score-essay').textContent = essaySum.toFixed(2);
@@ -517,6 +724,12 @@
       }
       localStorage.setItem('student_name', name);
       localStorage.setItem('student_class', document.getElementById('student-class').value.trim());
+
+      // Lưu lại chữ nháp hiện tại trước khi khóa
+      essayData.forEach(item => {
+        const el = document.getElementById(`essay-input-${item.id}`);
+        if (el) essayDrafts[item.id] = el.value;
+      });
 
       isSubmitted = true;
       clearInterval(timerId);
@@ -539,6 +752,8 @@
 
     function resetExam() {
       userAnswers = {};
+      essayDrafts = {};
+      essayImages = {};
       isSubmitted = false;
       elapsedSeconds = 0;
       mcqCorrectCount = 0;
